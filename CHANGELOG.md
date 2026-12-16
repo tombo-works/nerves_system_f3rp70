@@ -12,6 +12,18 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
+## v0.5.0-dev (unreleased)
+
+* Breaking Changes
+  * Target **Nerves 2 only** (`BR2_PACKAGE_NERVES2_CONFIG=y`, `nerves_system_br 1.36.1`, Buildroot `2026.11`, Erlang/OTP `29.2`, `nerves_toolchain_armv7_nerves_linux_gnueabihf ~> 15.3.0`).
+  * Replace legacy Yokogawa 4.14 kernel with monolithic CIP Linux `6.12.111-cip32` + `rt21` (`PREEMPT_RT`, `# CONFIG_MODULES is not set`, `CONFIG_LOCALVERSION=""`) via `f3rp70-linux-bsp` (`host-f3rp70-bsp`).
+  * Adopt 1 MiB-aligned A/B partition layout (`BOOT` 32 MiB, `ROOTFS` 256 MiB, `APP` `f2fs` on `/dev/mmcblk0p3`).
+  * Support SquashFS, EROFS, and read-only ext4 root filesystems.
+  * Replace `fwup-revert.conf` with `fwup-ops.conf` (`ops.fw` + `revert.fw` symlink) and leave OTA `validate` to the user application (`nerves_fw_validated="0"` after upgrade).
+  * Set `bootdelay=0` by default in `uEnv.txt` (user-adjustable) and enable `CONFIG_WATCHDOG_NOWAYOUT=y` for `nerves_heart`.
+  * Enable 64-bit `time_t` (`BR2_TIME_BITS_64=y` + `-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64` in `TARGET_GCC_FLAGS`).
+  * Replace `.tool-versions` with `mise.toml` and add REUSE/SPDX metadata.
+
 ## v0.4.0
 
 * Changes

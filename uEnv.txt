@@ -1,17 +1,9 @@
-go_boot=setenv bootargs "console=ttyPS0,115200 log_buf_len=131072 rootwait panic=10 ${vmopt} root=${rootdev}" && bootz 0x02000000 - 0x02A00000
+# SPDX-FileCopyrightText: 2026 Tombo Works
+# SPDX-License-Identifier: Apache-2.0
+#
+# U-Boot environment for Yokogawa F3RP70-2L (factory QSPI U-Boot).
+# Set bootdelay=2 (or any seconds) to pause at the U-Boot prompt for debugging.
+bootdelay=0
 
-chk_model=mw.b 0x08000000 0xe0 1 && cmp.b 0x08000000 0xe000a064 1 && setenv ymodel 1r;\
-          mw.b 0x08000000 0xe1 1 && cmp.b 0x08000000 0xe000a064 1 && setenv ymodel 2l && setenv vmopt "vmalloc=600MB"
-
-set_sddev=if fatinfo mmc 0;then setenv sddev 0;\
-        elif fatinfo mmc 1;then setenv sddev 1;\
-        else                    setenv sddev x;\
-          fi;\
-        echo boot device is mmc ${sddev}
-
-set_root=setenv rootdev "/dev/mmcblk${sddev}p2"
-
-ld_img=fatload mmc ${sddev}:1 0x02000000 /zImage
-ld_dtb=fatload mmc ${sddev}:1 0x02A00000 /f3rp7x_${ymodel}.dtb && echo dtb is f3rp7x_${ymodel}.dtb
-
-autoboot=sf probe 0 0 0;run chk_model;run set_sddev;run set_root;run ld_img;run ld_dtb;run go_boot
+go_boot=setenv bootargs "console=ttyPS0,115200 log_buf_len=128K root=/dev/mmcblk${bootenv_drv}p2 ro rootwait panic=10 vmalloc=512M f3rp70_rtc.allow_set_time=1" && bootz 0x04000000 - 0x08000000
+autoboot=fatload mmc ${bootenv_drv}:1 0x04000000 /zImage && fatload mmc ${bootenv_drv}:1 0x08000000 /zynq-f3rp70.dtb && run go_boot

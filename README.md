@@ -1,63 +1,68 @@
-# F3RP70 Support
+# F3RP70 Support (`nerves_system_f3rp70`)
 
-This is the base Nerves System configuration for the F3RP70,
-[e-RT3 Products, OS-free CPU module](https://www.yokogawa.com/solutions/products-platforms/control-system/ert3-embedded-controller/ert3-products/ert3-products-cpu/).
+Base **Nerves 2** system for the **Yokogawa e-RT3 F3RP70-2L** industrial PLC CPU module, powered by **CIP Linux 6.12** (`PREEMPT_RT` enabled by default) and the open-source [`f3rp70-linux-bsp`](https://github.com/pojiro/f3rp70-linux-bsp).
 
 ![F3RP70 image](assets/images/F3RP70.png)
 <br><sup>[Image is provided by Yokogawa Electric Corporation](https://www.yokogawa.com/)</sup>
 
-| Feature              | Description                                                 |
-| -------------------- | ----------------------------------------------------------- |
-| CPU                  | ARM Cortex-A9 MPCore (Dual) 866 MHz                         |
-| Memory               | 1 GB SDRAM                                                  |
-| Storage              | 256MB Flash and Two SD slots (SD1/SD2)                      |
-| Linux kernel         | 4.14.164 w/ 4.14.164-rt73 and ert3xlnx patch                |
-| IEx terminal         | UART `ttySP0`                                               |
-| GPIO, I2C, SPI       | No                                                          |
-| ADC                  | No                                                          |
-| PWM                  | No                                                          |
-| UART                 | ttySP0                                                      |
-| Display              | No                                                          |
-| Camera               | No                                                          |
-| Ethernet             | Two 1Gbps (eth0 and eth1)                                   |
-| WiFi                 | No                                                          |
-| Bluetooth            | No                                                          |
-| Audio                | No                                                          |
-| RTC                  | Yes w/ battery                                              |
+> **Breaking Change (`v0.5.0`):** This release targets **Nerves 2 only** and replaces the legacy Yokogawa 4.14 kernel with a custom monolithic CIP Linux 6.12 kernel (`f3rp70-linux-bsp`). The partition layout is 1 MiB-aligned and uses `f2fs` for `/root`; re-flashing the SD card (`complete`) is required when upgrading from `v0.4.x`.
 
+## Hardware & Feature Summary
 
-## Using
+| Feature | Description |
+| --- | --- |
+| Target board | Yokogawa F3RP70-2L (`zynq-f3rp70.dtb`, Xilinx Zynq-7000 XC7Z020) |
+| CPU | Dual ARM Cortex-A9 MPCore @ 866 MHz (VFPv3 / NEON) |
+| Memory | 1 GiB DDR3 SDRAM |
+| Storage | Two SD slots (SD1 = `/dev/mmcblk0`, SD2 = `/dev/mmcblk1`), QSPI NOR, 256 MiB parallel NOR, battery-backed SRAM |
+| Linux kernel | CIP Linux `6.12.111-cip32` + `rt21` (`PREEMPT_RT`, monolithic `# CONFIG_MODULES is not set`, 12 F3RP70 drivers built-in `=y`) |
+| Rootfs formats | SquashFS (default), EROFS, read-only ext4 (selectable in the application's Nerves 2 config) |
+| Application data (`/root`) | `f2fs` on `/dev/mmcblk0p3` (auto-formatted on first boot, expands to remaining SD space) |
+| IEx console | Zynq PS UART0 (`ttyPS0`, 115200 8N1) |
+| Ethernet | Dual 1 Gbps (`eth0`, `eth1`) |
+| FA-M3 / Board drivers | Built-in `f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}` (`/dev/m3*`, `/dev/rtc0`) |
+| Watchdog | Cadence PS WDT (`CONFIG_WATCHDOG_NOWAYOUT=y`) managed by `nerves_heart` |
+| GPIO / I2C / SPI | Supported (`gpiochip0`, `/dev/i2c-0`, `/dev/i2c-1`, `/dev/spidev1.0`) |
+| RTC | Battery-backed RTC (`/dev/rtc0`, 1970–2069, `f3rp70_rtc.allow_set_time=1`) |
+| Wi-Fi / Bluetooth / USB / Display | No |
 
-This port currently only runs off a SD card.
+## Using with Nerves 2
 
-If you need custom modifications to this system for your device, clone this
-repository and update as described in [Making custom systems](https://hexdocs.pm/nerves/systems.html#customizing-your-own-nerves-system)
+Add `:nerves_system_f3rp70` to your Nerves 2 project dependencies and build with `MIX_TARGET=f3rp70`.
 
+### Boot Delay Adjustment (`uEnv.txt`)
+
+By default, `uEnv.txt` sets `bootdelay=0` for fast, unattended boots on the factory QSPI U-Boot. To pause at the U-Boot prompt during development or recovery, either remove the front SD card (falls back to QSPI prompt) or edit `uEnv.txt` on the boot FAT32 partition:
+
+```text
+bootdelay=2
+```
+
+### OTA Upgrades & Firmware Validation
+
+This system uses an **MBR-swap A/B layout** so the factory QSPI U-Boot is never modified:
+
+- Initial provisioning (`complete`) marks the firmware validated (`nerves_fw_validated="1"`).
+- OTA upgrades (`upgrade.a` / `upgrade.b`) require the currently running slot to be validated and write the new slot as **unvalidated (`nerves_fw_validated="0"`)**.
+- Your application (or `nerves_hub_link`) is responsible for calling `Nerves.Runtime.validate_firmware/0` after self-checks pass, or `Nerves.Runtime.revert/0` to switch back to the previous slot.
+- **Limitation:** Because the factory QSPI U-Boot is fixed and A/B switching is done by rewriting the SD MBR, **automatic bootloader rollback on kernel boot failure is not supported**.
+
+### Switching Between `PREEMPT_RT` ON and OFF
+
+`PREEMPT_RT` is enabled by default. To build a non-RT kernel in a custom system, remove the `BR2_LINUX_KERNEL_PATCH` line and drop `f3rp70-rt.fragment` from `BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES` in `nerves_defconfig`.
 
 ## Networking
 
-The board has two 1 Gbps Ethernet interfaces. Here's an example `:vintage_net`
-configuration that enables both of them:
+Both 1 Gbps Ethernet ports (`eth0` and `eth1`) work with `:vintage_net_ethernet`:
 
 ```elixir
 config :vintage_net,
   config: [
-    {"eth0",
-     %{
-       type: VintageNetEthernet,
-       ipv4: %{
-         method: :static,
-         address: "192.168.3.72",
-         prefix_length: 24,
-         gateway: "192.168.3.1",
-         name_servers: ["192.168.3.1"]
-       }
-     }},
-    {"eth1",
-     %{
-       type: VintageNetEthernet,
-       ipv4: %{method: :dhcp}
-     }}
+    {"eth0", %{type: VintageNetEthernet, ipv4: %{method: :dhcp}}},
+    {"eth1", %{type: VintageNetEthernet, ipv4: %{method: :dhcp}}}
   ]
 ```
 
+## Licensing & Proprietary Binaries
+
+This system contains only open-source components (Apache-2.0 / GPL-2.0-only / GPL-2.0-or-later / CC0-1.0) and does **not** redistribute any proprietary Yokogawa userspace libraries or tools (such as `libm3.so`).

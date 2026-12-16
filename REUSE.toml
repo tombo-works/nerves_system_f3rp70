@@ -1,0 +1,31 @@
+version = 1
+SPDX-PackageName = "nerves_system_f3rp70"
+SPDX-PackageSupplier = "Tombo Works"
+SPDX-PackageDownloadLocation = "https://github.com/pojiro/nerves_system_f3rp70"
+
+[[annotations]]
+path = [
+  ".formatter.exs",
+  ".gitignore",
+  ".github/dependabot.yml",
+  "CHANGELOG.md",
+  "README.md",
+  "VERSION",
+  "checksum.exs",
+  "fwup_include/provisioning.conf",
+  "linux/linux-6.12.defconfig",
+  "mise.toml",
+  "mix.lock",
+  "nerves_defconfig",
+  "rootfs_overlay/etc/boardid.config",
+  "rootfs_overlay/etc/fw_env.config",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Tombo Works"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["assets/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Yokogawa Electric Corporation"
+SPDX-License-Identifier = "LicenseRef-Yokogawa-Product-Image"

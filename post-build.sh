@@ -1,11 +1,17 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2020 Ryota Kinukawa
+# SPDX-FileCopyrightText: 2026 Tombo Works
+#
+# SPDX-License-Identifier: Apache-2.0
 
 set -e
 
-# Create the revert script for manually switching back to the previously
-# active firmware.
-mkdir -p $TARGET_DIR/usr/share/fwup
-$HOST_DIR/usr/bin/fwup -c -f $NERVES_DEFCONFIG_DIR/fwup-revert.conf -o $TARGET_DIR/usr/share/fwup/revert.fw
+# Copy fwup includes to the images directory before compiling ops.fw
+cp -rf "$NERVES_DEFCONFIG_DIR/fwup_include" "$BINARIES_DIR"
 
-# Copy the fwup includes to the images dir
-cp -rf $NERVES_DEFCONFIG_DIR/fwup_include $BINARIES_DIR
+# Create the fwup ops script for handling runtime SD card operations
+mkdir -p "$TARGET_DIR/usr/share/fwup"
+NERVES_SDK_IMAGES="$BINARIES_DIR" "$HOST_DIR/usr/bin/fwup" \
+    -c -f "$NERVES_DEFCONFIG_DIR/fwup-ops.conf" \
+    -o "$TARGET_DIR/usr/share/fwup/ops.fw"
+ln -sf ops.fw "$TARGET_DIR/usr/share/fwup/revert.fw"

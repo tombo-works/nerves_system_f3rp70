@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Tombo Works
+# SPDX-License-Identifier: GPL-2.0-only
+
+config BR2_PACKAGE_HOST_F3RP70_BSP
+	bool "host f3rp70-linux-bsp"
+	help
+	  Stage f3rp70-linux-bsp (mandatory 6.12 kernel patches, board DTS,
+	  in-tree F3RP70 drivers, and kernel config fragments) and apply it
+	  to the Linux kernel source tree via LINUX_POST_PATCH_HOOKS.
