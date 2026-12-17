@@ -13,7 +13,7 @@ Base **Nerves 2** system for the **Yokogawa e-RT3 F3RP70-2L** industrial PLC CPU
 
 Key highlights:
 
-- **CIP Linux 6.12 LTS (`PREEMPT_RT`)**: Built on the Civil Infrastructure Platform (CIP) long-term support Linux 6.12 kernel with real-time preemption enabled by default.
+- **CIP Linux 6.12 LTS (`PREEMPT_RT`)**: Built on the [Civil Infrastructure Platform (CIP)](https://www.cip-project.org/) long-term support Linux 6.12 kernel with real-time preemption enabled by default.
 - **Yokogawa FA-M3 module support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/pojiro/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), with verified compatibility for user-supplied `libm3.so`.
 - **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the 32-bit ARM userspace, Erlang/OTP 29 runtime, C/C++ NIF toolchain, and battery-backed RTC (1970–2069). See [Y2038.md](Y2038.md).
 - **Non-destructive SD boot & A/B OTA**: Leaves the factory QSPI U-Boot untouched. Insert the SD card to run Nerves 2 with A/B OTA upgrades; remove it to return to the factory prompt.
@@ -29,7 +29,7 @@ Key highlights:
 | Memory | 1 GiB DDR3 SDRAM |
 | Storage (SD) | Two SD slots: front SD1 (`/dev/mmcblk0`, default boot) and internal SD2 (`/dev/mmcblk1`, data) |
 | Storage (Onboard) | QSPI NOR, 256 MiB parallel NOR, battery-backed SRAM |
-| Linux kernel | CIP Linux `6.12.111-cip32` + `rt21` (`PREEMPT_RT`, monolithic) |
+| Linux kernel | [CIP Linux](https://www.cip-project.org/) `6.12.111-cip32` + `rt21` (`PREEMPT_RT`, monolithic) |
 | Rootfs | SquashFS, EROFS, or read-only ext4 |
 | Application data | `f2fs` on `/root` (`/dev/mmcblk0p3`, auto-formatted on first boot) |
 | IEx terminal | UART `ttyPS0` (115200 8N1) |
@@ -37,9 +37,9 @@ Key highlights:
 | Ethernet | Dual 1 Gbps (`eth0`, `eth1`) |
 | Networking | `nftables` (`nft`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge |
 | FA-M3 / PLC bus | 12 built-in drivers (`/dev/m3*`) via `f3rp70-linux-bsp` |
-| GPIO | `gpiochip0` (Linux GPIO cdev) |
-| I2C | `/dev/i2c-0`, `/dev/i2c-1` (`/dev/i2c-1` is shared with the onboard LED/COM/MODE controller) |
-| SPI | SPI0 (`spi1.0`, `spidev` built-in, unbound by default; bind via `driver_override` if needed) |
+| GPIO | Internal only (`gpiochip0`, no external pins; use `/dev/m3io` for I/O) |
+| I2C | Internal only (`/dev/i2c-0`, `/dev/i2c-1`, no external pins) |
+| SPI | Internal only (`spi1.0`, unbound by default, no external pins) |
 | Watchdog | Cadence PS WDT (`nerves_heart`, `NOWAYOUT`) and separate FA-M3 BIC WDT (`/dev/m3wdt`) |
 | RTC | Battery-backed RTC (`/dev/rtc0`, 1970–2069) |
 
@@ -130,9 +130,11 @@ rootfs_overlay/
 
 ## Year 2038 (Y2038) Support
 
-Although the Zynq-7000 Cortex-A9 is a 32-bit ARM CPU, this system enables **64-bit `time_t` (`BR2_TIME_BITS_64=y`)** across the OS, Erlang/OTP 29 runtime, and `TARGET_GCC_FLAGS` (`-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64`), paired with the battery-backed RTC driver supporting **1970–2069**.
+Although the Zynq-7000 Cortex-A9 is a 32-bit ARM CPU, this system enables **64-bit `time_t` (`BR2_TIME_BITS_64=y`)** across the core OS, Erlang/OTP 29 runtime (all 33 OTP ELFs audited with zero 32-bit `time_t` symbols, verified at year 2040 on hardware), and `TARGET_GCC_FLAGS` (`-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64`), paired with the battery-backed RTC driver supporting **1970–2069**.
 
-- For full details—including **[C/C++ NIF guidelines](Y2038.md#nif-guidelines)**, `libm3.so` ABI compatibility, and post-2038 boot-time RTC sync—see [Y2038.md](Y2038.md).
+> **Warning (C++ & Rustler NIFs):** The Erlang/OTP 29 runtime, core OS, and C NIFs are fully 64-bit `time_t`. However, `libstdc++.so.6` from the official Nerves ARM32 toolchain is built with 32-bit `time_t`: **do NOT use `std::chrono::system_clock` or `std::filesystem` timestamp APIs in C++ NIFs** (use POSIX `<time.h>` or Erlang time APIs instead). In **Rustler** NIFs, avoid raw `libc` crate time/stat FFI. See **[Y2038.md — NIF Guidelines](Y2038.md#nif-guidelines)** before writing native code.
+
+- For full details—including **[C/C++ & Rustler NIF guidelines](Y2038.md#nif-guidelines)**, `libm3.so` ABI compatibility, and post-2038 boot-time RTC sync—see [Y2038.md](Y2038.md).
 
 ## Root Filesystem Formats
 
@@ -198,7 +200,7 @@ This system uses an **MBR-swap A/B layout** so the factory QSPI U-Boot is never 
 - **Supported hardware**: Verified on **F3RP70-2L** (`zynq-f3rp70.dtb`). Other F3RP70 variants (such as F3RP70-1R) are not yet verified.
 - **No automatic bootloader rollback**: Because the factory QSPI U-Boot is fixed and A/B switching rewrites the SD MBR, kernel boot failures do not automatically fall back to the previous slot.
 - **Default boot slot**: Configured for front SD1 (`/dev/mmcblk0`) boot by default; internal SD2 (`/dev/mmcblk1`) is for data unless overridden as shown above.
-- **SPI0 / I2C1 notes**: `SPI0` (`spi1.0`, `ykgw,f3rp70-spi-port`) has `spidev` built in, but per upstream Linux DT rules it is not auto-bound to `/dev/spidev1.0` at boot (bind via `driver_override` if needed; external SPI0/I2C0 transfers are unverified). `/dev/i2c-1` is shared with the onboard LED/COM/MODE controller—avoid unintended writes.
+- **Internal GPIO / I2C / SPI only**: F3RP70-2L has no external user GPIO/I2C/SPI pin header (use FA-M3 I/O modules via `/dev/m3io` for external I/O). `/dev/i2c-1` is shared with the onboard front-panel LED/COM/MODE controller—avoid unintended writes. `SPI0` (`spi1.0`, `ykgw,f3rp70-spi-port`) has `spidev` built in but is unbound by default per upstream Linux DT rules (bind via `driver_override` only if needed).
 
 ## Proprietary Binaries
 

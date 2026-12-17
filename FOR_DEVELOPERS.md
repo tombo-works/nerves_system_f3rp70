@@ -29,7 +29,7 @@ mix nerves.artifact.checksum
 
 ## Switching Between `PREEMPT_RT` ON and OFF
 
-`PREEMPT_RT` is enabled by default via `patch-6.12.111-rt21.patch.xz` and `f3rp70-rt.fragment`. To build a non-RT kernel in a custom system, make two edits in `nerves_defconfig`:
+`PREEMPT_RT` is enabled by default on the [CIP Linux](https://www.cip-project.org/) 6.12 kernel via `patch-6.12.111-rt21.patch.xz` and `f3rp70-rt.fragment`. To build a non-RT kernel in a custom system, make two edits in `nerves_defconfig`:
 
 1. Remove the `BR2_LINUX_KERNEL_PATCH=...` line.
 2. Remove `${HOST_DIR}/share/f3rp70-bsp/configs/f3rp70-rt.fragment` from `BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES`.
