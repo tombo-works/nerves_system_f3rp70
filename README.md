@@ -21,7 +21,7 @@ Base **Nerves 2** system for the **Yokogawa e-RT3 F3RP70-2L** industrial PLC CPU
 | IEx console | Zynq PS UART0 (`ttyPS0`, 115200 8N1) |
 | Ethernet | Dual 1 Gbps (`eth0`, `eth1`) |
 | FA-M3 / Board drivers | Built-in `f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}` (`/dev/m3*`, `/dev/rtc0`) |
-| Watchdog | Cadence PS WDT (`CONFIG_WATCHDOG_NOWAYOUT=y`) managed by `nerves_heart` |
+| Watchdog | Cadence PS WDT (`CONFIG_WATCHDOG_NOWAYOUT=y`) managed by `nerves_heart`; FA-M3 BIC WDT (`/dev/m3wdt`) is separate and disabled by default on probe |
 | GPIO / I2C / SPI | Supported (`gpiochip0`, `/dev/i2c-0`, `/dev/i2c-1`, `/dev/spidev1.0`) |
 | RTC | Battery-backed RTC (`/dev/rtc0`, 1970–2069, `f3rp70_rtc.allow_set_time=1`) |
 | Wi-Fi / Bluetooth / USB / Display | No |
@@ -83,6 +83,12 @@ mix nerves.artifact.checksum
 - `:squashfs` (default): `sqfstar` (`squashfs-tools` 4.5+)
 - `:erofs`: `mkfs.erofs` (`erofs-utils` 1.8+ recommended; on Ubuntu 24.04 with `erofs-utils` 1.7.1, omit `-Efragments,ztailpacking` via `rootfs_type: {:erofs, ["-b", "4096", "-C", "16384", "-zlz4hc,level=12", "-T", "0", "-U", "00000000-0000-0000-0000-000000000000"]}` to avoid an upstream `--tar=f` corruption bug)
 - `:ext4`: `mkfs.ext4` (`e2fsprogs` 1.47.1+ built with `libarchive` for `-d <tarball>` support)
+
+## Limitations & Release Notes
+
+- **Supported hardware**: Verified on **F3RP70-2L** (`zynq-f3rp70.dtb`). Other F3RP70 variants (such as F3RP70-1R) are not yet verified.
+- **No automatic bootloader rollback**: Because the factory QSPI U-Boot is fixed and A/B switching rewrites the SD MBR, kernel boot failures do not automatically fall back to the previous slot.
+- **Release checklist (maintainer)**: Publish `f3rp70-linux-bsp` tag (e.g. `v0.1.0`), add `package/f3rp70-bsp/f3rp70-bsp.hash`, update `VERSION` / `CHANGELOG.md`, run `mix nerves.artifact.build`, upload the artifact tarball to GitHub Releases, run `mix nerves.artifact.checksum`, and publish to Hex.
 
 ## Licensing & Proprietary Binaries
 
