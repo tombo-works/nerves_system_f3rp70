@@ -63,6 +63,27 @@ config :vintage_net,
   ]
 ```
 
+## Building Locally
+
+Container builds (`mix nerves.artifact.build`) run inside Docker/Podman with `~/.nerves/dl` mounted at `/workspace/dl`. Before `f3rp70-linux-bsp` `v0.1.0` is published on GitHub, pre-populate the Buildroot download cache from a local clone of `../f3rp70-linux-bsp`:
+
+```sh
+mkdir -p ~/.nerves/dl/f3rp70-bsp
+git -C ../f3rp70-linux-bsp archive --format=tar.gz \
+  --prefix=f3rp70-bsp-0.1.0/ \
+  -o ~/.nerves/dl/f3rp70-bsp/f3rp70-bsp-0.1.0.tar.gz HEAD
+
+mix deps.get
+mix nerves.artifact.build
+mix nerves.artifact.checksum
+```
+
+### Host Tool Requirements for Application Firmware (`mix firmware`)
+
+- `:squashfs` (default): `sqfstar` (`squashfs-tools` 4.5+)
+- `:erofs`: `mkfs.erofs` (`erofs-utils` 1.8+ recommended; on Ubuntu 24.04 with `erofs-utils` 1.7.1, omit `-Efragments,ztailpacking` via `rootfs_type: {:erofs, ["-b", "4096", "-C", "16384", "-zlz4hc,level=12", "-T", "0", "-U", "00000000-0000-0000-0000-000000000000"]}` to avoid an upstream `--tar=f` corruption bug)
+- `:ext4`: `mkfs.ext4` (`e2fsprogs` 1.47.1+ built with `libarchive` for `-d <tarball>` support)
+
 ## Licensing & Proprietary Binaries
 
 This system contains only open-source components (Apache-2.0 / GPL-2.0-only / GPL-2.0-or-later / CC0-1.0) and does **not** redistribute any proprietary Yokogawa userspace libraries or tools (such as `libm3.so`).

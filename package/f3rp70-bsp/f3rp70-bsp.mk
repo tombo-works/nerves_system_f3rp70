@@ -6,11 +6,15 @@
 #
 ################################################################################
 
-# Local development staging: consumes the sibling ../f3rp70-linux-bsp repository.
-# Switch to a versioned GitHub release tarball + f3rp70-bsp.hash when publishing.
+# Consumes the versioned f3rp70-linux-bsp release tarball from GitHub.
+# During local development before publishing v0.1.0, pre-populate the Buildroot
+# download cache so container builds can resolve it offline:
+#   mkdir -p ~/.nerves/dl/f3rp70-bsp
+#   git -C ../f3rp70-linux-bsp archive --format=tar.gz \
+#     --prefix=f3rp70-bsp-0.1.0/ \
+#     -o ~/.nerves/dl/f3rp70-bsp/f3rp70-bsp-0.1.0.tar.gz HEAD
 HOST_F3RP70_BSP_VERSION = 0.1.0
-HOST_F3RP70_BSP_SITE = $(NERVES_DEFCONFIG_DIR)/../f3rp70-linux-bsp
-HOST_F3RP70_BSP_SITE_METHOD = local
+HOST_F3RP70_BSP_SITE = $(call github,pojiro,f3rp70-linux-bsp,v$(HOST_F3RP70_BSP_VERSION))
 HOST_F3RP70_BSP_LICENSE = GPL-2.0-only, GPL-2.0-or-later, BSD-2-Clause
 HOST_F3RP70_BSP_LICENSE_FILES = LICENSE LICENSES/GPL-2.0-only.txt LICENSES/GPL-2.0-or-later.txt LICENSES/BSD-2-Clause.txt
 
