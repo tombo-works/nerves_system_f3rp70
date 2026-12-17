@@ -132,7 +132,7 @@ rootfs_overlay/
 
 Although the Zynq-7000 Cortex-A9 is a 32-bit ARM CPU, this system enables **64-bit `time_t` (`BR2_TIME_BITS_64=y`)** across the core OS, Erlang/OTP 29 runtime (all 33 OTP ELFs audited with zero 32-bit `time_t` symbols, verified at year 2040 on hardware), and `TARGET_GCC_FLAGS` (`-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64`), paired with the battery-backed RTC driver supporting **1970–2069**.
 
-> **Warning (C++ & Rustler NIFs):** The Erlang/OTP 29 runtime, core OS, and C NIFs are fully 64-bit `time_t`. However, `libstdc++.so.6` from the official Nerves ARM32 toolchain is built with 32-bit `time_t`: **do NOT use `std::chrono::system_clock` or `std::filesystem` timestamp APIs in C++ NIFs** (use POSIX `<time.h>` or Erlang time APIs instead). In **Rustler** NIFs, avoid raw `libc` crate time/stat FFI. See **[Y2038.md — NIF Guidelines](Y2038.md#nif-guidelines)** before writing native code.
+> **Warning (C++ & Rustler NIFs):** The Erlang/OTP 29 runtime, core OS, and C NIFs are fully 64-bit `time_t`. However, `libstdc++.so.6` from the official Nerves ARM32 toolchain is built with 32-bit `time_t`: **do NOT use `std::chrono::system_clock` or `std::filesystem` timestamp APIs in C++ NIFs** (use POSIX `<time.h>` or Erlang time APIs instead). In **Rustler** NIFs, **do NOT use the `libc` crate** for time, `stat`, or OS-struct FFI (use Rust `std` or Erlang APIs instead). See **[Y2038.md — NIF Guidelines](Y2038.md#nif-guidelines)** before writing native code.
 
 - For full details—including **[C/C++ & Rustler NIF guidelines](Y2038.md#nif-guidelines)**, `libm3.so` ABI compatibility, and post-2038 boot-time RTC sync—see [Y2038.md](Y2038.md).
 
