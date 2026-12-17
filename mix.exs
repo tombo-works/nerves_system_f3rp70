@@ -82,9 +82,9 @@ defmodule NervesSystemF3RP70.MixProject do
 
   defp docs do
     [
-      extras: ["README.md", "CHANGELOG.md"],
+      extras: ["README.md", "Y2038.md", "FOR_DEVELOPERS.md", "CHANGELOG.md", "LICENSE"],
       main: "readme",
-      assets: %{"assets" => "./assets"},
+      assets: %{"assets" => "assets"},
       source_ref: "v#{@version}",
       source_url: @source_url,
       skip_undefined_reference_warnings_on: ["CHANGELOG.md"]
@@ -121,12 +121,14 @@ defmodule NervesSystemF3RP70.MixProject do
   defp package_files do
     [
       "CHANGELOG.md",
+      "FOR_DEVELOPERS.md",
       "checksum.exs",
       "LICENSE",
       "LICENSES/*",
       "README.md",
       "REUSE.toml",
-      "VERSION"
+      "VERSION",
+      "Y2038.md"
     ] ++ source_finger_print_files()
   end
 

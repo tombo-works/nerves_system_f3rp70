@@ -1,0 +1,63 @@
+# Developer & Maintainer Guide (`nerves_system_f3rp70`)
+
+This document is for developers customizing `nerves_system_f3rp70`, building the system artifact locally, or maintaining releases. For application usage, see [README.md](README.md).
+
+## Building Locally
+
+System artifact builds (`mix nerves.artifact.build`) run inside Docker/Podman with `~/.nerves/dl` mounted at `/workspace/dl`.
+
+```sh
+mix deps.get
+mix nerves.artifact.build
+mix nerves.artifact.checksum
+```
+
+> **Note (Pre-release Local BSP Cache):** Until `f3rp70-linux-bsp` `v0.1.0` is published as a GitHub tag, pre-populate the Buildroot download cache from a local clone of `../f3rp70-linux-bsp` before running `mix nerves.artifact.build`:
+>
+> ```sh
+> mkdir -p ~/.nerves/dl/f3rp70-bsp
+> git -C ../f3rp70-linux-bsp archive --format=tar.gz \
+>   --prefix=f3rp70-bsp-0.1.0/ \
+>   -o ~/.nerves/dl/f3rp70-bsp/f3rp70-bsp-0.1.0.tar.gz HEAD
+> ```
+
+### Toolchain & Buildroot Notes
+
+- **External toolchain**: Uses `BR2_TOOLCHAIN_EXTERNAL_CUSTOM=y` with `nerves_toolchain_armv7_nerves_linux_gnueabihf v15.3.1` (`3EB2D2F`, GCC 15.3 / glibc 2.43 / Linux 6.0 headers). `BR2_TOOLCHAIN_EXTERNAL_FORTRAN=y` and `BR2_TOOLCHAIN_EXTERNAL_OPENMP=y` are required by Buildroot's external toolchain checks because the prebuilt Nerves toolchain includes Fortran and OpenMP.
+- **FPU / NEON**: Both Buildroot (`BR2_ARM_ENABLE_NEON=y`, `BR2_ARM_FPU_NEON=y`) and `mix.exs` (`TARGET_GCC_FLAGS` `-mfpu=neon`) target Cortex-A9 VFPv3-D32 + NEON.
+- **Networking packages**: `BR2_PACKAGE_NFTABLES=y` automatically selects `BR2_PACKAGE_LIBNFTNL` and `BR2_PACKAGE_LIBMNL` (also used by `vintage_net`). If you remove `BR2_PACKAGE_NFTABLES`, re-enable `BR2_PACKAGE_LIBMNL=y`.
+
+## Switching Between `PREEMPT_RT` ON and OFF
+
+`PREEMPT_RT` is enabled by default via `patch-6.12.111-rt21.patch.xz` and `f3rp70-rt.fragment`. To build a non-RT kernel in a custom system, make two edits in `nerves_defconfig`:
+
+1. Remove the `BR2_LINUX_KERNEL_PATCH=...` line.
+2. Remove `${HOST_DIR}/share/f3rp70-bsp/configs/f3rp70-rt.fragment` from `BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES`.
+
+## Partition Layout
+
+All partitions in `fwup_include/fwup-common.conf` are 1 MiB-aligned (512-byte sectors). Minimum SD card size is ~1.1 GiB (2 GiB+ recommended).
+
+| Region | Start Sector | Sector Count | Size | Notes |
+| --- | ---: | ---: | --- | --- |
+| MBR | `0` | `1` | 512 B | Swapped between `mbr-a` and `mbr-b` on OTA |
+| `uboot-env` (Nerves KV) | `16` (`0x2000`) | `16` | 8 KiB | `/etc/fw_env.config` (not read by factory QSPI U-Boot) |
+| `BOOT_A` (`p0*`, FAT32) | `2048` (1 MiB) | `65536` | 32 MiB | `uEnv.txt`, `zImage`, `zynq-f3rp70.dtb` |
+| `BOOT_B` (`p0*`, FAT32) | `67584` (33 MiB) | `65536` | 32 MiB | Slot B boot files |
+| `ROOTFS_A` (`p1*`) | `133120` (65 MiB) | `524288` | 256 MiB | SquashFS / EROFS / RO ext4 |
+| `ROOTFS_B` (`p1*`) | `657408` (321 MiB) | `524288` | 256 MiB | Slot B rootfs |
+| `APP` (`p2`, `f2fs`) | `1181696` (577 MiB) | `1048576` (`expand=true`) | 512 MiB+ | `/root`, auto-formatted on first boot |
+
+## Watchdog Architecture
+
+- **PS Watchdog (`cdns_wdt`, `/dev/watchdog0`)**: Built with `CONFIG_WATCHDOG_NOWAYOUT=y` and owned by `nerves_heart` (10 s WDT timeout, 5 s pet interval, 30 s VM heartbeat timeout). During debugging, pause resets with `:heart.set_cmd("snooze")`.
+- **FA-M3 BIC Watchdog (`/dev/m3wdt`)**: Independent hardware watchdog provided by `f3rp70-m3wdt`; disabled by default on driver probe.
+
+## Maintainer Release Checklist
+
+1. Publish the `f3rp70-linux-bsp` release tag (e.g. `v0.1.0`) on GitHub.
+2. Add `package/f3rp70-bsp/f3rp70-bsp.hash` with the SHA-256 of the released tarball and license files.
+3. Update `VERSION` (e.g. `0.5.0`) and `CHANGELOG.md`.
+4. Run `mix nerves.artifact.build --full` and upload the artifact tarball to GitHub Releases.
+5. Run `mix nerves.artifact.checksum`, commit `checksum.exs`, and publish to Hex (`mix hex.publish`).
+6. Expand `.github/workflows/ci.yaml` to run full artifact builds and release-upload automation on `v*` tags.
