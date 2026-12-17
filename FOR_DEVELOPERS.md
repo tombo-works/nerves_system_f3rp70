@@ -36,7 +36,7 @@ mix nerves.artifact.checksum
 
 ## Partition Layout
 
-All partitions in `fwup_include/fwup-common.conf` are 1 MiB-aligned (512-byte sectors). Minimum SD card size is ~1.1 GiB (2 GiB+ recommended).
+All partitions in `fwup_include/fwup-common.conf` are 1 MiB-aligned (512-byte sectors). Minimum SD card size is ~1.1 GiB (2 GiB+ recommended). Note that `fwup` uses 0-based MBR partition indices (`p0`/`p1`/`p2`), which correspond to Linux `/dev/mmcblk0p1`/`p2`/`p3`.
 
 | Region | Start Sector | Sector Count | Size | Notes |
 | --- | ---: | ---: | --- | --- |

@@ -15,7 +15,7 @@ Key highlights:
 
 - **CIP Linux 6.12 LTS (`PREEMPT_RT`)**: Built on the [Civil Infrastructure Platform (CIP)](https://www.cip-project.org/) long-term support Linux 6.12 kernel with real-time preemption enabled by default.
 - **Yokogawa FA-M3 module support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/pojiro/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), with verified compatibility for user-supplied `libm3.so`.
-- **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the 32-bit ARM userspace, Erlang/OTP 29 runtime, C/C++ NIF toolchain, and battery-backed RTC (1970–2069). See [Y2038.md](Y2038.md).
+- **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the core 32-bit ARM userspace, Erlang/OTP 29 runtime, C NIFs, and battery-backed RTC (1970–2069). See [Y2038.md](Y2038.md).
 - **Non-destructive SD boot & A/B OTA**: Leaves the factory QSPI U-Boot untouched. Insert the SD card to run Nerves 2 with A/B OTA upgrades; remove it to return to the factory prompt.
 - **Industrial networking built in**: Dual 1 Gbps Ethernet plus `nftables` (`nft`, firewall / NAT / port forwarding), `WireGuard`, `TUN`, 802.1Q VLAN, and L2 Bridge.
 
@@ -32,8 +32,7 @@ Key highlights:
 | Linux kernel | [CIP Linux](https://www.cip-project.org/) `6.12.111-cip32` + `rt21` (`PREEMPT_RT`, monolithic) |
 | Rootfs | SquashFS, EROFS, or read-only ext4 |
 | Application data | `f2fs` on `/root` (`/dev/mmcblk0p3`, auto-formatted on first boot) |
-| IEx terminal | UART `ttyPS0` (115200 8N1) |
-| UART | `ttyPS0` |
+| UART / IEx terminal | `ttyPS0` (115200 8N1, console only) |
 | Ethernet | Dual 1 Gbps (`eth0`, `eth1`) |
 | Networking | `nftables` (`nft`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge |
 | FA-M3 / PLC bus | 12 built-in drivers (`/dev/m3*`) via `f3rp70-linux-bsp` |
@@ -126,7 +125,7 @@ rootfs_overlay/
 
 - **No `LD_LIBRARY_PATH` required**: The system's glibc dynamic linker searches `/lib` and `/usr/lib` by default, so binaries and Elixir NIFs linked against `libm3.so.1` load it automatically from `/usr/lib/`.
 - **Keep the `libm3.so.1` symlink**: Nerves does not run `ldconfig` at boot. Make sure `libm3.so.1` (either as a relative symlink to `libm3.so.1.0.2` or as the file itself) is present in `rootfs_overlay/usr/lib/`.
-- **Y2038 compatibility**: Unmodified `libm3.so.1.0.2` has been audited and verified to link and run cleanly from 64-bit `time_t` applications and NIFs. See [Y2038.md](Y2038.md#proprietary-yokogawa-libraries) for ABI details and [C/C++ NIF guidelines](Y2038.md#nif-guidelines).
+- **Y2038 compatibility**: Unmodified `libm3.so.1.0.2` has been audited and verified to link and run cleanly from 64-bit `time_t` applications and NIFs. See [Y2038.md](Y2038.md#proprietary-yokogawa-libraries) for ABI details and [C/C++ & Rustler NIF guidelines](Y2038.md#nif-guidelines).
 
 ## Year 2038 (Y2038) Support
 
@@ -175,6 +174,7 @@ To customize `uEnv.txt` (such as setting `bootdelay=2` or custom kernel argument
   ```
 - **Persistent in your project (`config/config.exs`):**
   ```elixir
+  # Uses config/uEnv.txt
   System.put_env("F3RP70_UENV_TXT", Path.expand("uEnv.txt", __DIR__))
   ```
 
