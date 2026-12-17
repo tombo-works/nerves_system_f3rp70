@@ -1,4 +1,4 @@
-# Yokogawa F3RP70 (32-bit)
+# Yokogawa F3RP70 (Y2038 Ready)
 
 [![Hex version](https://img.shields.io/hexpm/v/nerves_system_f3rp70.svg "Hex version")](https://hex.pm/packages/nerves_system_f3rp70)
 [![HexDocs](https://img.shields.io/badge/hex-docs-lightgreen.svg)](https://hexdocs.pm/nerves_system_f3rp70/)
@@ -25,7 +25,7 @@ Key highlights:
 
 | Feature | Description |
 | --- | --- |
-| CPU | Dual ARM Cortex-A9 MPCore @ 866 MHz (VFPv3-D32 / NEON) |
+| CPU | Dual 32-bit ARM Cortex-A9 MPCore @ 866 MHz (VFPv3-D32 / NEON) |
 | Memory | 1 GiB DDR3 SDRAM |
 | Storage (SD) | Two SD slots: front SD1 (`/dev/mmcblk0`, default boot) and internal SD2 (`/dev/mmcblk1`, data) |
 | Storage (Onboard) | QSPI NOR, 256 MiB parallel NOR, battery-backed SRAM |
