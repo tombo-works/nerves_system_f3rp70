@@ -58,7 +58,7 @@ defmodule NervesSystemF3RP70.MixProject do
         {"TARGET_OS", "linux"},
         {"TARGET_ABI", "gnueabihf"},
         {"TARGET_GCC_FLAGS",
-         "-mabi=aapcs-linux -mfpu=vfpv3 -marm -fstack-protector-strong -mfloat-abi=hard -mcpu=cortex-a9 -fPIE -pie -Wl,-z,now -Wl,-z,relro -D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64"}
+         "-mabi=aapcs-linux -mfpu=neon -marm -fstack-protector-strong -mfloat-abi=hard -mcpu=cortex-a9 -fPIE -pie -Wl,-z,now -Wl,-z,relro -D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64"}
       ],
       checksum: source_finger_print_files()
     ]

@@ -21,8 +21,10 @@ follows:
   * Support SquashFS, EROFS, and read-only ext4 root filesystems.
   * Replace `fwup-revert.conf` with `fwup-ops.conf` (`ops.fw` + `revert.fw` symlink) and leave OTA `validate` to the user application (`nerves_fw_validated="0"` after upgrade).
   * Set `bootdelay=0` by default in `uEnv.txt` (user-adjustable) and enable `CONFIG_WATCHDOG_NOWAYOUT=y` for `nerves_heart`.
-  * Enable 64-bit `time_t` (`BR2_TIME_BITS_64=y` + `-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64` in `TARGET_GCC_FLAGS`).
-  * Replace `.tool-versions` with `mise.toml` and add REUSE/SPDX metadata.
+  * Enable 64-bit `time_t` (`BR2_TIME_BITS_64=y` + `-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64` in `TARGET_GCC_FLAGS`) and unify Cortex-A9 VFPv3-D32 / NEON (`BR2_ARM_FPU_NEON=y` + `-mfpu=neon`).
+  * Enable SquashFS per-CPU decompression, `TUN`, `WireGuard`, 802.1Q VLAN, L2 Bridge, and `nftables` (`nft` + filter / NAT / port forwarding) in the monolithic kernel.
+  * Support `F3RP70_UENV_TXT` override in `fwup.conf` and A/B-aware `provision.{a,b}` / `upgrade.unexpected.{a,b}` tasks.
+  * Replace `.tool-versions` with `mise.toml` and add REUSE/SPDX metadata and lightweight CI checks.
 
 ## v0.4.0
 

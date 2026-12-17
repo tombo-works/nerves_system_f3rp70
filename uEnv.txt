@@ -2,8 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # U-Boot environment for Yokogawa F3RP70-2L (factory QSPI U-Boot).
+# Boot SD slot index: 0 = front SD1 (/dev/mmcblk0), 1 = internal SD2 (/dev/mmcblk1).
+# Override this file via F3RP70_UENV_TXT (or fwup_conf) if booting from SD2 or customizing bootargs.
+boot_mmc=0
 # Set bootdelay=2 (or any seconds) to pause at the U-Boot prompt for debugging.
 bootdelay=0
 
-go_boot=setenv bootargs "console=ttyPS0,115200 log_buf_len=128K root=/dev/mmcblk${bootenv_drv}p2 ro rootwait panic=10 vmalloc=512M f3rp70_rtc.allow_set_time=1" && bootz 0x04000000 - 0x08000000
-autoboot=fatload mmc ${bootenv_drv}:1 0x04000000 /zImage && fatload mmc ${bootenv_drv}:1 0x08000000 /zynq-f3rp70.dtb && run go_boot
+go_boot=setenv bootargs "console=ttyPS0,115200 log_buf_len=128K root=/dev/mmcblk${boot_mmc}p2 ro rootwait panic=10 vmalloc=512M f3rp70_rtc.allow_set_time=1" && bootz 0x04000000 - 0x08000000
+autoboot=fatload mmc ${boot_mmc}:1 0x04000000 /zImage && fatload mmc ${boot_mmc}:1 0x08000000 /zynq-f3rp70.dtb && run go_boot
