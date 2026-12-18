@@ -12,7 +12,7 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
-## v0.5.0-dev (unreleased)
+## v0.5.0
 
 * Breaking Changes
   * Target **Nerves 2 only** (`BR2_PACKAGE_NERVES2_CONFIG=y`, `nerves_system_br 1.36.1`, Buildroot `2026.11`, Erlang/OTP `29.2`, `nerves_toolchain_armv7_nerves_linux_gnueabihf ~> 15.3.0`).
@@ -23,8 +23,8 @@ follows:
   * Set `bootdelay=0` by default in `uEnv.txt` (user-adjustable) and enable `CONFIG_WATCHDOG_NOWAYOUT=y` for `nerves_heart`.
   * Enable 64-bit `time_t` (`BR2_TIME_BITS_64=y` + `-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64` in `TARGET_GCC_FLAGS`) and unify Cortex-A9 VFPv3-D32 / NEON (`BR2_ARM_FPU_NEON=y` + `-mfpu=neon`).
   * Enable SquashFS per-CPU decompression, `TUN`, `WireGuard`, 802.1Q VLAN, L2 Bridge, and `nftables` (`nft` + filter / NAT / port forwarding) in the monolithic kernel.
-  * Support `F3RP70_UENV_TXT` override in `fwup.conf` and A/B-aware `provision.{a,b}` / `upgrade.unexpected.{a,b}` tasks.
-  * Replace `.tool-versions` with `mise.toml` and add REUSE/SPDX metadata and lightweight CI checks.
+  * Support `F3RP70_UENV_TXT` override in `fwup/fwup.conf` and A/B-aware `provision.{a,b}` / `upgrade.unexpected.{a,b}` tasks.
+  * Reorganize repository layout (`boot/`, `fwup/`, `scripts/`, `docs/`), unify under `github.com/tombo-works`, replace `.tool-versions` with `mise.toml`, add bilingual English/Japanese documentation (HexDocs 3-group sidebar), REUSE 3.3 metadata, and GitHub Actions CI with automated full artifact build and `v*` tag Release upload.
 
 ## v0.4.0
 

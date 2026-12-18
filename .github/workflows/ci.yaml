@@ -7,13 +7,32 @@ name: CI
 on:
   push:
     branches: ["main", "nerves2-linux-6.12"]
+    tags: ["v*"]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   checks:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verify tag matches VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          expected="v${version}"
+          if [ "${GITHUB_REF_NAME}" != "${expected}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match VERSION (${expected})" >&2
+            exit 1
+          fi
 
       - uses: erlef/setup-beam@v1
         with:
@@ -55,3 +74,101 @@ jobs:
 
       - name: Check REUSE compliance
         uses: fsfe/reuse-action@v5
+
+  build:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      TERM: xterm-256color
+      NERVES_CONTAINER_TOOL: docker
+      NERVES_DL_DIR: ${{ runner.temp }}/nerves-dl
+      NERVES_CCACHE_DIR: ${{ runner.temp }}/nerves-ccache
+      NERVES_CCACHE_INITIAL_SETUP: "--max-size=2G"
+    steps:
+      - name: Free disk space for Buildroot container build
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
+          df -h
+
+      - uses: actions/checkout@v4
+
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "29.2"
+          elixir-version: "1.20.5"
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.NERVES_CCACHE_DIR }}
+          key: nerves-ccache-${{ runner.os }}-${{ hashFiles('nerves_defconfig', 'linux/**', 'package/**', 'mix.lock') }}
+          restore-keys: |
+            nerves-ccache-${{ runner.os }}-
+
+      - name: Install Hex, Rebar, and dependencies
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get
+
+      - name: Build Nerves system artifact under PTY
+        run: |
+          mkdir -p "${NERVES_DL_DIR}" "${NERVES_CCACHE_DIR}"
+          # Nerves 2 runs `docker run --rm -it` via InteractiveCmd (:user_drv),
+          # which requires a PTY on headless CI runners.
+          script -q -e -c "mix nerves.artifact.build --full" /dev/null
+
+      - name: Collect artifact tarball and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          version=$(tr -d '[:space:]' < VERSION)
+          dl_subdir="${NERVES_DL_DIR}/nerves_system_f3rp70-${version}"
+          shopt -s nullglob
+          matches=("${dl_subdir}"/nerves_system_f3rp70-portable-"${version}"-*.tar.gz)
+          if [ "${#matches[@]}" -ne 1 ] || [ ! -f "${matches[0]}" ]; then
+            echo "Expected exactly one artifact tarball in ${dl_subdir}" >&2
+            ls -la "${dl_subdir}" || true
+            exit 1
+          fi
+          tarball="${matches[0]}"
+          cp "$tarball" artifacts/
+          (
+            cd artifacts
+            base=$(basename "$tarball")
+            sha256sum "$base" > "${base}.sha256"
+            cat "${base}.sha256"
+          )
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nerves-system-artifact
+          path: artifacts/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download built artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nerves-system-artifact
+          path: artifacts
+
+      - name: Verify release assets
+        run: ls -lh artifacts
+
+      - name: Upload artifact to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.tar.gz
+            artifacts/*.tar.gz.sha256
+          fail_on_unmatched_files: true
