@@ -1,6 +1,8 @@
 # Developer & Maintainer Guide (`nerves_system_f3rp70`)
 
-This document is for developers customizing `nerves_system_f3rp70`, building the system artifact locally, or maintaining releases. For application usage, see [README.md](README.md).
+English | [日本語](for-developers.ja.md)
+
+This document is for developers customizing `nerves_system_f3rp70`, building the system artifact locally, or maintaining releases. For application usage, see [README.md](../README.md).
 
 ## Building Locally
 
@@ -36,7 +38,7 @@ mix nerves.artifact.checksum
 
 ## Partition Layout
 
-All partitions in `fwup_include/fwup-common.conf` are 1 MiB-aligned (512-byte sectors). Minimum SD card size is ~1.1 GiB (2 GiB+ recommended). Note that `fwup` uses 0-based MBR partition indices (`p0`/`p1`/`p2`), which correspond to Linux `/dev/mmcblk0p1`/`p2`/`p3`.
+All partitions in `fwup/fwup_include/fwup-common.conf` are 1 MiB-aligned (512-byte sectors). Minimum SD card size is ~1.1 GiB (2 GiB+ recommended). Note that `fwup` uses 0-based MBR partition indices (`p0`/`p1`/`p2`), which correspond to Linux `/dev/mmcblk0p1`/`p2`/`p3`.
 
 | Region | Start Sector | Sector Count | Size | Notes |
 | --- | ---: | ---: | --- | --- |
@@ -55,9 +57,8 @@ All partitions in `fwup_include/fwup-common.conf` are 1 MiB-aligned (512-byte se
 
 ## Maintainer Release Checklist
 
-1. Publish the `f3rp70-linux-bsp` release tag (e.g. `v0.1.0`) on GitHub.
+1. Publish the `f3rp70-linux-bsp` release tag (e.g. `v0.1.0`) under `https://github.com/tombo-works/f3rp70-linux-bsp`.
 2. Add `package/f3rp70-bsp/f3rp70-bsp.hash` with the SHA-256 of the released tarball and license files.
-3. Update `VERSION` (e.g. `0.5.0`) and `CHANGELOG.md`.
-4. Run `mix nerves.artifact.build --full` and upload the artifact tarball to GitHub Releases.
-5. Run `mix nerves.artifact.checksum`, commit `checksum.exs`, and publish to Hex (`mix hex.publish`).
-6. Expand `.github/workflows/ci.yaml` to run full artifact builds and release-upload automation on `v*` tags.
+3. Update `VERSION` (e.g. `0.5.0`) and `CHANGELOG.md`, verify `MIX_ENV=docs mix docs --warnings-as-errors` and `mix hex.build --unpack`.
+4. Merge to `main`, push the `v0.5.0` tag, and verify GitHub Actions builds and attaches `nerves_system_f3rp70-portable-0.5.0-<FINGERPRINT>.tar.gz` to the GitHub Release.
+5. Remove any stale local `~/.nerves/dl/nerves_system_f3rp70-portable-0.5.0-*.tar.gz` cache, run `mix nerves.artifact.checksum` to hash the published GitHub Release tarball, commit `checksum.exs`, and run `mix hex.publish`.

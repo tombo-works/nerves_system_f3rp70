@@ -11,7 +11,7 @@ on:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -23,8 +23,10 @@ jobs:
       - name: Check Elixir formatting
         run: mix format --check-formatted
 
-      - name: Check shell script syntax
-        run: sh -n post-build.sh post-createfs.sh
+      - name: Check shell script syntax and shellcheck
+        run: |
+          sh -n scripts/post-build.sh scripts/post-createfs.sh
+          shellcheck scripts/post-build.sh scripts/post-createfs.sh
 
       - name: Install fwup and verify fwup configs
         run: |
@@ -33,15 +35,23 @@ jobs:
           tmpdir=$(mktemp -d)
           trap 'rm -rf "$tmpdir"' EXIT
           mkdir -p "$tmpdir/images"
-          cp uEnv.txt "$tmpdir/images/uEnv.txt"
+          cp boot/uEnv.txt "$tmpdir/images/uEnv.txt"
           dd if=/dev/zero of="$tmpdir/images/zImage" bs=1024 count=4 status=none
           dd if=/dev/zero of="$tmpdir/images/zynq-f3rp70.dtb" bs=1024 count=4 status=none
           dd if=/dev/zero of="$tmpdir/rootfs.img" bs=1024 count=4 status=none
-          cp -r fwup_include "$tmpdir/images/"
-          NERVES_SDK_IMAGES="$tmpdir/images" fwup -c -f fwup-ops.conf -o "$tmpdir/ops.fw"
+          cp -r fwup/fwup_include "$tmpdir/images/"
+          NERVES_SDK_IMAGES="$tmpdir/images" fwup -c -f fwup/fwup-ops.conf -o "$tmpdir/ops.fw"
           NERVES_SDK_IMAGES="$tmpdir/images" NERVES_SYSTEM="$tmpdir" ROOTFS="$tmpdir/rootfs.img" \
             NERVES_PROVISIONING="$tmpdir/images/fwup_include/provisioning.conf" \
-            fwup -c -f fwup.conf -o "$tmpdir/test.fw"
+            fwup -c -f fwup/fwup.conf -o "$tmpdir/test.fw"
+
+      - name: Check HexDocs and Hex package build
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          MIX_ENV=docs mix deps.get
+          MIX_ENV=docs mix docs --warnings-as-errors
+          mix hex.build
 
       - name: Check REUSE compliance
         uses: fsfe/reuse-action@v5

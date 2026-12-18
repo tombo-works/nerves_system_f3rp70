@@ -6,7 +6,7 @@
 defmodule NervesSystemF3RP70.MixProject do
   use Mix.Project
 
-  @github_organization "pojiro"
+  @github_organization "tombo-works"
   @app :nerves_system_f3rp70
   @source_url "https://github.com/#{@github_organization}/#{@app}"
   @version Path.join(__DIR__, "VERSION")
@@ -82,7 +82,36 @@ defmodule NervesSystemF3RP70.MixProject do
 
   defp docs do
     [
-      extras: ["README.md", "Y2038.md", "FOR_DEVELOPERS.md", "CHANGELOG.md", "LICENSE"],
+      extras: [
+        "README.md",
+        "docs/libm3-compatibility.md",
+        "docs/y2038.md",
+        "docs/for-developers.md",
+        "README.ja.md",
+        "docs/libm3-compatibility.ja.md",
+        "docs/y2038.ja.md",
+        "docs/for-developers.ja.md",
+        "CHANGELOG.md",
+        "LICENSE"
+      ],
+      groups_for_extras: [
+        Guides: [
+          "README.md",
+          "docs/libm3-compatibility.md",
+          "docs/y2038.md",
+          "docs/for-developers.md"
+        ],
+        "日本語ガイド (Japanese)": [
+          "README.ja.md",
+          "docs/libm3-compatibility.ja.md",
+          "docs/y2038.ja.md",
+          "docs/for-developers.ja.md"
+        ],
+        "Release & License": [
+          "CHANGELOG.md",
+          "LICENSE"
+        ]
+      ],
       main: "readme",
       assets: %{"assets" => "assets"},
       source_ref: "v#{@version}",
@@ -102,33 +131,30 @@ defmodule NervesSystemF3RP70.MixProject do
   defp source_finger_print_files do
     [
       "Config.in",
+      "boot",
       "config/config.exs",
       "external.mk",
-      "fwup-ops.conf",
-      "fwup.conf",
-      "fwup_include",
+      "fwup",
       "linux",
       "mix.exs",
       "nerves_defconfig",
       "package",
-      "post-build.sh",
-      "post-createfs.sh",
       "rootfs_overlay",
-      "uEnv.txt"
+      "scripts"
     ]
   end
 
   defp package_files do
     [
       "CHANGELOG.md",
-      "FOR_DEVELOPERS.md",
-      "checksum.exs",
       "LICENSE",
       "LICENSES/*",
+      "README.ja.md",
       "README.md",
       "REUSE.toml",
       "VERSION",
-      "Y2038.md"
+      "checksum.exs",
+      "docs"
     ] ++ source_finger_print_files()
   end
 

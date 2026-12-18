@@ -1,7 +1,7 @@
 version = 1
 SPDX-PackageName = "nerves_system_f3rp70"
 SPDX-PackageSupplier = "Tombo Works"
-SPDX-PackageDownloadLocation = "https://github.com/pojiro/nerves_system_f3rp70"
+SPDX-PackageDownloadLocation = "https://github.com/tombo-works/nerves_system_f3rp70"
 
 [[annotations]]
 path = [
@@ -9,12 +9,13 @@ path = [
   ".gitignore",
   ".github/dependabot.yml",
   "CHANGELOG.md",
-  "FOR_DEVELOPERS.md",
+  "README.ja.md",
   "README.md",
+  "REUSE.toml",
   "VERSION",
-  "Y2038.md",
   "checksum.exs",
-  "fwup_include/provisioning.conf",
+  "docs/**",
+  "fwup/fwup_include/provisioning.conf",
   "linux/linux-6.12.defconfig",
   "mise.toml",
   "mix.lock",

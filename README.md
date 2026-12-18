@@ -3,7 +3,9 @@
 [![Hex version](https://img.shields.io/hexpm/v/nerves_system_f3rp70.svg "Hex version")](https://hex.pm/packages/nerves_system_f3rp70)
 [![HexDocs](https://img.shields.io/badge/hex-docs-lightgreen.svg)](https://hexdocs.pm/nerves_system_f3rp70/)
 [![License](https://img.shields.io/hexpm/l/nerves_system_f3rp70.svg)](LICENSE)
-[![CI](https://github.com/pojiro/nerves_system_f3rp70/actions/workflows/ci.yaml/badge.svg)](https://github.com/pojiro/nerves_system_f3rp70/actions/workflows/ci.yaml)
+[![CI](https://github.com/tombo-works/nerves_system_f3rp70/actions/workflows/ci.yaml/badge.svg)](https://github.com/tombo-works/nerves_system_f3rp70/actions/workflows/ci.yaml)
+
+English | [日本語](README.ja.md)
 
 Base **Nerves 2** system for the **Yokogawa e-RT3 F3RP70-2L** industrial PLC CPU module
 ([e-RT3 Products, OS-free CPU module](https://www.yokogawa.com/solutions/products-platforms/control-system/ert3-embedded-controller/ert3-products/ert3-products-cpu/)).
@@ -14,12 +16,12 @@ Base **Nerves 2** system for the **Yokogawa e-RT3 F3RP70-2L** industrial PLC CPU
 Key highlights:
 
 - **CIP Linux 6.12 LTS (`PREEMPT_RT`)**: Built on the [Civil Infrastructure Platform (CIP)](https://www.cip-project.org/) long-term support Linux 6.12 kernel with real-time preemption enabled by default.
-- **Yokogawa FA-M3 module support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/pojiro/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), with verified compatibility for user-supplied `libm3.so`.
-- **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the core 32-bit ARM userspace, Erlang/OTP 29 runtime, C NIFs, and battery-backed RTC (1970–2069). See [Y2038.md](Y2038.md).
+- **Yokogawa FA-M3 module support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), with verified compatibility for user-supplied `libm3.so`.
+- **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the core 32-bit ARM userspace, Erlang/OTP 29 runtime, C NIFs, and battery-backed RTC (1970–2069). See [docs/y2038.md](docs/y2038.md).
 - **Non-destructive SD boot & A/B OTA**: Leaves the factory QSPI U-Boot untouched. Insert the SD card to run Nerves 2 with A/B OTA upgrades; remove it to return to the factory prompt.
 - **Industrial networking built in**: Dual 1 Gbps Ethernet plus `nftables` (`nft`, firewall / NAT / port forwarding), `WireGuard`, `TUN`, 802.1Q VLAN, and L2 Bridge.
 
-> **Note (`v0.5.0` Breaking Change):** This release targets **Nerves 2 only** and replaces the legacy Yokogawa 4.14 kernel with a monolithic CIP Linux 6.12 kernel (`f3rp70-linux-bsp`). The partition layout is 1 MiB-aligned and uses `f2fs` for `/root`; re-flashing the SD card (`mix burn` / `complete`) is required when upgrading from `v0.4.x`.
+> **Note (`v0.5.0` Breaking Change):** This release targets **Nerves 2 only** and replaces the legacy 4.14 kernel with a monolithic CIP Linux 6.12 kernel (`f3rp70-linux-bsp`). The partition layout is 1 MiB-aligned and uses `f2fs` for `/root`; re-flashing the SD card (`mix burn` / `complete`) is required when upgrading from `v0.4.x`.
 
 ## Hardware & Feature Summary
 
@@ -55,7 +57,7 @@ defp deps do
 end
 ```
 
-Build and burn to an SD card (2 GiB or larger recommended):
+Build and burn to a full-size SD card (2 GiB or larger recommended):
 
 ```sh
 export MIX_TARGET=f3rp70
@@ -66,7 +68,7 @@ mix burn
 
 Insert the SD card into the **front SD1 slot** and connect a serial console (`115200 8N1`) to access IEx on `ttyPS0`.
 
-If you want to customize this Nerves system, switch `PREEMPT_RT` ON/OFF, or build the system artifact locally, see [FOR_DEVELOPERS.md](FOR_DEVELOPERS.md).
+If you want to customize this Nerves system, switch `PREEMPT_RT` ON/OFF, or build the system artifact locally, see [docs/for-developers.md](docs/for-developers.md).
 
 ## Networking
 
@@ -98,22 +100,11 @@ The monolithic kernel also includes built-in support for `nftables` (with the `n
 
 ## FA-M3 Modules & `libm3.so`
 
-All 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/pojiro/f3rp70-linux-bsp) (`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`) are built into the kernel and initialize automatically in 3-tier dependency order at boot, exposing:
+All 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) (`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`) are built into the kernel and initialize automatically in 3-tier dependency order before the Erlang VM starts, exposing `/dev/m3sysctl`, `/dev/m3io`, `/dev/m3cpu`, `/dev/m3ras`, `/dev/m3dev`, `/dev/m3wdt`, `/dev/m3mcom`, and `/dev/m3flnet`.
 
-| Device | Purpose |
-| --- | --- |
-| `/dev/m3sysctl` | System switches, board LEDs, and board info |
-| `/dev/m3io` | FA-M3 I/O modules (X/Y relays, registers, interrupts, DMA) |
-| `/dev/m3cpu` | Multi-CPU shared memory and command interrupts |
-| `/dev/m3ras` | RAS monitoring, alarms, CPU check, and FAIL contact |
-| `/dev/m3dev` | Device link / shared / common memory access |
-| `/dev/m3wdt` | FA-M3 BIC hardware watchdog (disabled by default on probe) |
-| `/dev/m3mcom` | Inter-CPU M3 communication server |
-| `/dev/m3flnet` | FL-net (`F3LX02-2N`) communication |
+### Quick Setup for User-Supplied `libm3.so`
 
-### Using Yokogawa's `libm3.so` via `rootfs_overlay`
-
-Because Yokogawa's proprietary userspace libraries are not redistributed with this system, supply `libm3.so` from your own licensed F3RP70 image using your application's **`rootfs_overlay`** directory:
+Because Yokogawa's proprietary userspace libraries are not redistributed with this system, place `libm3.so.1.0.2` (and its relative symlink `libm3.so.1`) from your own licensed F3RP70 installation into your application's `rootfs_overlay/usr/lib/`:
 
 ```text
 rootfs_overlay/
@@ -123,18 +114,15 @@ rootfs_overlay/
         └── libm3.so.1 -> libm3.so.1.0.2
 ```
 
-- **Enable `rootfs_overlay` in `config/config.exs`**: Projects generated by `mix nerves.new` include `config :nerves, :firmware, rootfs_overlay: "rootfs_overlay"` by default—make sure it is set if you created `config/config.exs` manually.
-- **No `LD_LIBRARY_PATH` required**: The system's glibc dynamic linker searches `/lib` and `/usr/lib` by default, so binaries and Elixir NIFs linked against `libm3.so.1` load it automatically from `/usr/lib/`.
-- **Keep the `libm3.so.1` symlink**: Nerves does not run `ldconfig` at boot. Make sure `libm3.so.1` (either as a relative symlink to `libm3.so.1.0.2` or as the file itself) is present in `rootfs_overlay/usr/lib/`.
-- **Y2038 compatibility**: Unmodified `libm3.so.1.0.2` has been audited and verified to link and run cleanly from 64-bit `time_t` applications and NIFs. See [Y2038.md](Y2038.md#proprietary-yokogawa-libraries) for ABI details and [C/C++ & Rustler NIF guidelines](Y2038.md#nif-guidelines).
+No `LD_LIBRARY_PATH` is required. For the full `/dev/m3*` device table, ABI contract, and Elixir C NIF / Port cross-linking examples, see [docs/libm3-compatibility.md](docs/libm3-compatibility.md).
 
 ## Year 2038 (Y2038) Support
 
 Although the Zynq-7000 Cortex-A9 is a 32-bit ARM CPU, this system enables **64-bit `time_t` (`BR2_TIME_BITS_64=y`)** across the core OS, Erlang/OTP 29 runtime (all 33 OTP ELFs audited with zero 32-bit `time_t` symbols, verified at year 2040 on hardware), and `TARGET_GCC_FLAGS` (`-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64`), paired with the battery-backed RTC driver supporting **1970–2069**.
 
-> **Warning (C++ & Rustler NIFs):** The Erlang/OTP 29 runtime, core OS, and C NIFs are fully 64-bit `time_t`. However, `libstdc++.so.6` from the official Nerves ARM32 toolchain is built with 32-bit `time_t`: **do NOT use `std::chrono::system_clock` or `std::filesystem` timestamp APIs in C++ NIFs** (use POSIX `<time.h>` or Erlang time APIs instead). In **Rustler** NIFs, **do NOT use the `libc` crate** for time, `stat`, or OS-struct FFI (use Rust `std` or Erlang APIs instead). See **[Y2038.md — NIF Guidelines](Y2038.md#nif-guidelines)** before writing native code.
+> **Warning (C++ & Rustler NIFs):** The Erlang/OTP 29 runtime, core OS, and C NIFs are fully 64-bit `time_t`. However, `libstdc++.so.6` from the official Nerves ARM32 toolchain is built with 32-bit `time_t`: **do NOT use `std::chrono::system_clock` or `std::filesystem` timestamp APIs in C++ NIFs** (use POSIX `<time.h>` or Erlang time APIs instead). In **Rustler** NIFs, **do NOT use the `libc` crate** for time, `stat`, or OS-struct FFI (use Rust `std` or Erlang APIs instead). See **[docs/y2038.md — NIF Guidelines](docs/y2038.md#nif-guidelines)** before writing native code.
 
-- For full details—including **[C/C++ & Rustler NIF guidelines](Y2038.md#nif-guidelines)**, `libm3.so` ABI compatibility, and post-2038 boot-time RTC sync—see [Y2038.md](Y2038.md).
+- For full details—including **[C/C++ & Rustler NIF guidelines](docs/y2038.md#nif-guidelines)**, `libm3.so` ABI compatibility, and post-2038 boot-time RTC sync—see [docs/y2038.md](docs/y2038.md).
 
 ## Root Filesystem Formats
 
@@ -198,9 +186,10 @@ This system uses an **MBR-swap A/B layout** so the factory QSPI U-Boot is never 
 
 ## Limitations
 
-- **Supported hardware**: Verified on **F3RP70-2L** (`zynq-f3rp70.dtb`). Other F3RP70 variants (such as F3RP70-1R) are not yet verified.
+- **Supported hardware**: Verified on **F3RP70-2L** (`zynq-f3rp70.dtb`). Other F3RP70 variants (such as `F3RP70-1R`) are not yet verified.
 - **No automatic bootloader rollback**: Because the factory QSPI U-Boot is fixed and A/B switching rewrites the SD MBR, kernel boot failures do not automatically fall back to the previous slot.
-- **Default boot slot**: Configured for front SD1 (`/dev/mmcblk0`) boot by default; internal SD2 (`/dev/mmcblk1`) is for data unless overridden as shown above.
+- **SD card recommendation**: Use full-size SD cards (without microSD adapters) for reliable long-term operation. Configured for front SD1 (`/dev/mmcblk0`) boot by default.
+- **Non-RT verification scope**: Non-RT builds are supported via 2-line configuration change (see [docs/for-developers.md](docs/for-developers.md)), while hardware verification has been performed with `PREEMPT_RT` enabled.
 - **Internal GPIO / I2C / SPI only**: F3RP70-2L has no external user GPIO/I2C/SPI pin header (use FA-M3 I/O modules via `/dev/m3io` for external I/O). `/dev/i2c-1` is shared with the onboard front-panel LED/COM/MODE controller—avoid unintended writes. `SPI0` (`spi1.0`, `ykgw,f3rp70-spi-port`) has `spidev` built in but is unbound by default per upstream Linux DT rules (bind via `driver_override` only if needed).
 
 ## Proprietary Binaries
@@ -210,3 +199,9 @@ This system does **not** include or redistribute any proprietary Yokogawa usersp
 ## License
 
 This repository contains only open-source components under Apache-2.0, GPL-2.0-only, GPL-2.0-or-later, and CC0-1.0 (see [LICENSE](LICENSE), `REUSE.toml`, and `LICENSES/`). The F3RP70 product image in `assets/images/F3RP70.png` is provided by Yokogawa Electric Corporation with all rights reserved by Yokogawa Electric Corporation.
+
+## Disclaimer & Trademarks
+
+- This is an independent, unofficial open-source project maintained by Tombo Works and is **not** affiliated with, endorsed by, sponsored by, or supported by Yokogawa Electric Corporation. Please do not contact Yokogawa Electric Corporation for support regarding this project.
+- This software and documentation are provided "AS IS", without warranty of any kind, express or implied. Users are solely responsible for validating suitability and safety before deploying on physical equipment.
+- "Yokogawa", "FA-M3", and "e-RT3" are trademarks or registered trademarks of Yokogawa Electric Corporation. "Linux" is the registered trademark of Linus Torvalds. "Debian" is the registered trademark of Software in the Public Interest, Inc. Other company and product names mentioned are trademarks or registered trademarks of their respective owners.
