@@ -24,6 +24,7 @@ follows:
   * Enable 64-bit `time_t` (`BR2_TIME_BITS_64=y` + `-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64` in `TARGET_GCC_FLAGS`) and unify Cortex-A9 VFPv3-D32 / NEON (`BR2_ARM_FPU_NEON=y` + `-mfpu=neon`).
   * Enable SquashFS per-CPU decompression, `TUN`, `WireGuard`, 802.1Q VLAN, L2 Bridge, and `nftables` (`nft` + filter / NAT / port forwarding) in the monolithic kernel.
   * Support `F3RP70_UENV_TXT` override in `fwup/fwup.conf` and A/B-aware `provision.{a,b}` / `upgrade.unexpected.{a,b}` tasks.
+  * Fall back to the lower 6 hex digits of `eth0`'s MAC address (`-b macaddr -n 6`) in `/etc/boardid.config` when no U-Boot serial number is provisioned.
   * Reorganize repository layout (`boot/`, `fwup/`, `scripts/`, `docs/`), unify under `github.com/tombo-works`, replace `.tool-versions` with `mise.toml`, add bilingual English/Japanese documentation (HexDocs 3-group sidebar), REUSE 3.3 metadata, and GitHub Actions CI with automated full artifact build and `v*` tag Release upload.
 
 ## v0.4.0
