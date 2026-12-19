@@ -90,13 +90,11 @@ jobs:
     env:
       TERM: xterm-256color
       NERVES_CONTAINER_TOOL: docker
-      NERVES_CCACHE_INITIAL_SETUP: "--max-size=2G"
     steps:
-      - name: Configure build directories
+      - name: Configure download directory
         run: |
-          mkdir -p "${RUNNER_TEMP}/nerves-dl" "${RUNNER_TEMP}/nerves-ccache"
+          mkdir -p "${RUNNER_TEMP}/nerves-dl"
           echo "NERVES_DL_DIR=${RUNNER_TEMP}/nerves-dl" >> "${GITHUB_ENV}"
-          echo "NERVES_CCACHE_DIR=${RUNNER_TEMP}/nerves-ccache" >> "${GITHUB_ENV}"
 
       - name: Free disk space for Buildroot container build
         run: |
@@ -112,14 +110,6 @@ jobs:
           otp-version: "29.2"
           elixir-version: "1.20.5"
 
-      - name: Restore ccache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/nerves-ccache
-          key: nerves-ccache-${{ runner.os }}-${{ hashFiles('nerves_defconfig', 'linux/**', 'package/**', 'mix.lock') }}
-          restore-keys: |
-            nerves-ccache-${{ runner.os }}-
-
       - name: Install Hex, Rebar, and dependencies
         run: |
           mix local.hex --force
@@ -128,7 +118,7 @@ jobs:
 
       - name: Build Nerves system artifact under PTY
         run: |
-          mkdir -p "${NERVES_DL_DIR}" "${NERVES_CCACHE_DIR}"
+          mkdir -p "${NERVES_DL_DIR}"
           # Nerves 2 runs `docker run --rm -it` via InteractiveCmd (:user_drv),
           # which requires a PTY on headless CI runners.
           script -q -e -c "mix nerves.artifact.build --full" /dev/null
