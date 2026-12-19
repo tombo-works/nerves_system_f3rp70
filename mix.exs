@@ -123,7 +123,7 @@ defmodule NervesSystemF3RP70.MixProject do
   defp package do
     [
       files: package_files(),
-      licenses: ["Apache-2.0", "GPL-2.0-only", "GPL-2.0-or-later"],
+      licenses: ["Apache-2.0", "GPL-2.0-only", "CC0-1.0"],
       links: %{"GitHub" => @source_url}
     ]
   end

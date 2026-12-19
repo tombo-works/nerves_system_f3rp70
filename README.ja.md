@@ -198,7 +198,7 @@ Nerves 2 ではアプリの `config/config.exs` で Rootfs 形式を選択でき
 
 ## ライセンス
 
-本リポジトリは Apache-2.0、GPL-2.0-only、GPL-2.0-or-later、CC0-1.0 のオープンソースコンポーネントのみを含みます（[LICENSE](LICENSE)、`REUSE.toml`、`LICENSES/` を参照）。`assets/images/F3RP70.png` の F3RP70 製品写真は横河電機株式会社より提供されたものであり、すべての権利は横河電機株式会社に帰属します。
+本リポジトリは Apache-2.0、GPL-2.0-only、CC0-1.0 のオープンソースコンポーネントのみを含みます（[LICENSE](LICENSE)、`REUSE.toml`、`LICENSES/` を参照）。`assets/images/F3RP70.png` の F3RP70 製品写真は横河電機株式会社より提供されたものであり、すべての権利は横河電機株式会社に帰属します。
 
 ## 免責事項・商標
 

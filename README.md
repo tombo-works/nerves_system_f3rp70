@@ -198,7 +198,7 @@ This system does **not** include or redistribute any proprietary Yokogawa usersp
 
 ## License
 
-This repository contains only open-source components under Apache-2.0, GPL-2.0-only, GPL-2.0-or-later, and CC0-1.0 (see [LICENSE](LICENSE), `REUSE.toml`, and `LICENSES/`). The F3RP70 product image in `assets/images/F3RP70.png` is provided by Yokogawa Electric Corporation with all rights reserved by Yokogawa Electric Corporation.
+This repository contains only open-source components under Apache-2.0, GPL-2.0-only, and CC0-1.0 (see [LICENSE](LICENSE), `REUSE.toml`, and `LICENSES/`). The F3RP70 product image in `assets/images/F3RP70.png` is provided by Yokogawa Electric Corporation with all rights reserved by Yokogawa Electric Corporation.
 
 ## Disclaimer & Trademarks
 
