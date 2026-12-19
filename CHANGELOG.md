@@ -12,7 +12,7 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
-## v0.5.0-rc.4
+## v0.5.0-rc.5
 
 * Breaking Changes
   * Target **Nerves 2 only** (`BR2_PACKAGE_NERVES2_CONFIG=y`, `nerves_system_br 1.36.1`, Buildroot `2026.11`, Erlang/OTP `29.2`, `nerves_toolchain_armv7_nerves_linux_gnueabihf ~> 15.3.0`).
@@ -24,7 +24,8 @@ follows:
   * Enable 64-bit `time_t` (`BR2_TIME_BITS_64=y` + `-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64` in `TARGET_GCC_FLAGS`) and unify Cortex-A9 VFPv3-D32 / NEON (`BR2_ARM_FPU_NEON=y` + `-mfpu=neon`).
   * Enable SquashFS per-CPU decompression, `TUN`, `WireGuard`, 802.1Q VLAN, L2 Bridge, and `nftables` (`nft` + filter / NAT / port forwarding) in the monolithic kernel.
   * Support `F3RP70_UENV_TXT` override in `fwup/fwup.conf` and A/B-aware `provision.{a,b}` / `upgrade.unexpected.{a,b}` tasks.
-  * Fall back to the lower 6 hex digits of `eth0`'s MAC address (`-b macaddr -n 6`) in `/etc/boardid.config` when no U-Boot serial number is provisioned.
+  * Fall back to the lower 6 hex digits of `eth0`'s MAC address (`-b macaddr -n 6`) in `/etc/boardid.config` when no U-Boot serial number is provisioned, and assign hostnames with the last 6 characters (`nerves-%-.6s`).
+  * Enable `BR2_PACKAGE_LIBNL=y` so standard `mix nerves.new` projects using `nerves_pack` compile without removing `vintage_net_wifi`.
   * Reorganize repository layout (`boot/`, `fwup/`, `scripts/`, `docs/`), unify under `github.com/tombo-works`, replace `.tool-versions` with `mise.toml`, add bilingual English/Japanese documentation (HexDocs 3-group sidebar), REUSE 3.3 metadata, and GitHub Actions CI with automated full artifact build and `v*` tag Release upload.
 
 ## v0.4.0
