@@ -12,7 +12,7 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
-## v0.5.0-rc.2
+## v0.5.0-rc.3
 
 * Breaking Changes
   * Target **Nerves 2 only** (`BR2_PACKAGE_NERVES2_CONFIG=y`, `nerves_system_br 1.36.1`, Buildroot `2026.11`, Erlang/OTP `29.2`, `nerves_toolchain_armv7_nerves_linux_gnueabihf ~> 15.3.0`).

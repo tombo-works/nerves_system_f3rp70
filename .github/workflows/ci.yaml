@@ -51,10 +51,14 @@ jobs:
 
       - name: Install fwup and verify fwup configs
         run: |
-          sudo apt-get update
-          sudo apt-get install -y fwup
+          fwup_version="1.17.2"
+          fwup_sha256="0147956c47fe45fb7e1ac181e3dc7e798bdc01c9c36bc438458bb4768d90fd04"
           tmpdir=$(mktemp -d)
           trap 'rm -rf "$tmpdir"' EXIT
+          curl -fsSL -o "$tmpdir/fwup.deb" \
+            "https://github.com/fwup-home/fwup/releases/download/v${fwup_version}/fwup_${fwup_version}_amd64.deb"
+          echo "${fwup_sha256}  $tmpdir/fwup.deb" | sha256sum -c -
+          sudo dpkg -i "$tmpdir/fwup.deb"
           mkdir -p "$tmpdir/images"
           cp boot/uEnv.txt "$tmpdir/images/uEnv.txt"
           dd if=/dev/zero of="$tmpdir/images/zImage" bs=1024 count=4 status=none
