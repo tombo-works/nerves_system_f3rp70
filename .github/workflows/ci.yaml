@@ -36,6 +36,9 @@ jobs:
             exit 1
           fi
 
+      - name: Check REUSE compliance
+        uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
+
       - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
         with:
           otp-version: "29.2"
@@ -76,10 +79,7 @@ jobs:
           mix local.rebar --force
           MIX_ENV=docs mix deps.get
           MIX_ENV=docs mix docs --warnings-as-errors
-          mix hex.build
-
-      - name: Check REUSE compliance
-        uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
+          mix hex.build -o "${RUNNER_TEMP}/package.tar"
 
   build:
     needs: checks
