@@ -13,7 +13,7 @@
 #   git -C ../f3rp70-linux-bsp archive --format=tar.gz \
 #     --prefix=f3rp70-bsp-0.1.0/ \
 #     -o ~/.nerves/dl/f3rp70-bsp/f3rp70-bsp-0.1.0.tar.gz HEAD
-HOST_F3RP70_BSP_VERSION = 0.1.0-rc.1
+HOST_F3RP70_BSP_VERSION = 0.1.0-rc.2
 HOST_F3RP70_BSP_SITE = $(call github,tombo-works,f3rp70-linux-bsp,v$(HOST_F3RP70_BSP_VERSION))
 HOST_F3RP70_BSP_LICENSE = GPL-2.0-only, GPL-2.0-or-later, BSD-2-Clause
 HOST_F3RP70_BSP_LICENSE_FILES = LICENSE LICENSES/GPL-2.0-only.txt LICENSES/GPL-2.0-or-later.txt LICENSES/BSD-2-Clause.txt
