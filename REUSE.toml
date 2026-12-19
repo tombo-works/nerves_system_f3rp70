@@ -13,6 +13,7 @@ path = [
   "README.md",
   "REUSE.toml",
   "VERSION",
+  "checksum.exs",
   "docs/**",
   "fwup/fwup_include/provisioning.conf",
   "linux/linux-6.12.defconfig",
