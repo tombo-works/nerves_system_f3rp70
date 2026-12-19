@@ -85,10 +85,14 @@ jobs:
     env:
       TERM: xterm-256color
       NERVES_CONTAINER_TOOL: docker
-      NERVES_DL_DIR: ${{ runner.temp }}/nerves-dl
-      NERVES_CCACHE_DIR: ${{ runner.temp }}/nerves-ccache
       NERVES_CCACHE_INITIAL_SETUP: "--max-size=2G"
     steps:
+      - name: Configure build directories
+        run: |
+          mkdir -p "${RUNNER_TEMP}/nerves-dl" "${RUNNER_TEMP}/nerves-ccache"
+          echo "NERVES_DL_DIR=${RUNNER_TEMP}/nerves-dl" >> "${GITHUB_ENV}"
+          echo "NERVES_CCACHE_DIR=${RUNNER_TEMP}/nerves-ccache" >> "${GITHUB_ENV}"
+
       - name: Free disk space for Buildroot container build
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
