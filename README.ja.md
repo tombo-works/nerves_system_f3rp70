@@ -16,7 +16,7 @@
 主な特長:
 
 - **CIP Linux 6.12 LTS（`PREEMPT_RT`）**: [Civil Infrastructure Platform (CIP)](https://www.cip-project.org/) の長期サポート Linux 6.12 カーネルをベースとし、既定で `PREEMPT_RT` を有効化しています。
-- **横河 FA-M3 モジュール対応**: [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) のオープンソース F3RP70 基板・FA-M3 バスドライバ全 12 本をカーネル組込（`=y`）で収録（`/dev/m3*`）。ユーザー配置の `libm3.so` との互換動作を実機確認済みです。
+- **横河 FA-M3 モジュール対応**: [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) のオープンソース F3RP70 基板・FA-M3 バスドライバ全 12 本をカーネル組込（`=y`）で収録（`/dev/m3*`、光増設サブユニット `F3LR01-0N` 対応）。ユーザー配置の `libm3.so` との互換動作を実機確認済みです。
 - **2038 年問題（Y2038）対応**: 32-bit ARM ユーザー空間・Erlang/OTP 29 ランタイム・C NIF・バッテリバックアップ RTC（1970〜2069 年）にわたり 64-bit `time_t`（`BR2_TIME_BITS_64=y`）を有効化しています。詳細は [docs/y2038.ja.md](docs/y2038.ja.md) を参照してください。
 - **非破壊 SD 起動 ＆ A/B OTA**: 工場出荷 QSPI U-Boot を一切改変しません。SD カードを挿せば A/B OTA 対応の Nerves 2 が起動し、抜けば工場出荷プロンプトへ戻ります。
 - **産業ネットワーク機能を標準装備**: Dual 1 Gbps Ethernet に加え、`nftables`（`nft` によるファイアウォール / NAT / ポートフォワーディング）、`WireGuard`、`TUN`、802.1Q VLAN、L2 Bridge を組み込んでいます。
@@ -37,7 +37,7 @@
 | UART / IEx 端末 | `ttyPS0`（115200 8N1、コンソール専用） |
 | Ethernet | Dual 1 Gbps（`eth0`, `eth1`） |
 | ネットワーク機能 | `nftables`（`nft`）、`WireGuard`、`TUN`、802.1Q VLAN、L2 Bridge |
-| FA-M3 / PLC バス | `f3rp70-linux-bsp` の常駐 12 ドライバ組込（`/dev/m3*`） |
+| FA-M3 / PLC バス | `f3rp70-linux-bsp` の常駐 12 ドライバ組込（`/dev/m3*`、`F3LR01-0N` 光増設サブユニット対応） |
 | GPIO | 内部専用（`gpiochip0`、外部ピンなし。外部 I/O には `/dev/m3io` を使用） |
 | I2C | 内部専用（`/dev/i2c-0`, `/dev/i2c-1`、外部ピンなし） |
 | SPI | 内部専用（`spi1.0`、既定未バインド、外部ピンなし） |
@@ -46,9 +46,11 @@
 
 ## 使い方
 
-Nerves 2 プロジェクトの `mix.exs` に `:nerves_system_f3rp70` を追加します：
+`mix nerves.new` で生成したプロジェクトの `mix.exs` にある `@all_targets` へ `:f3rp70` を追加し、`deps/0` に `:nerves_system_f3rp70` を追加します：
 
 ```elixir
+@all_targets [:rpi, :rpi0, :rpi2, :rpi3, :rpi3a, :rpi4, :rpi5, :bbb, :osd32mp1, :x86_64, :grisp2, :mangopi_mq_pro, :f3rp70]
+
 defp deps do
   [
     {:nerves, "~> 2.0 or ~> 2.0.0-dev", runtime: false},
@@ -56,6 +58,8 @@ defp deps do
   ]
 end
 ```
+
+本システムでは `BR2_PACKAGE_LIBNL=y` を有効化しているため、`nerves_pack` を含む標準の `mix nerves.new` プロジェクトを `vintage_net_wifi` の除外なしでそのままビルドできます。
 
 ビルドしてフルサイズ SD カード（2 GiB 以上推奨）へ書き込みます：
 
@@ -66,7 +70,7 @@ mix firmware
 mix burn
 ```
 
-SD カードを **前面 SD1 スロット** へ挿し、シリアルコンソール（`115200 8N1`）を接続すると `ttyPS0` 上で IEx が起動します。
+SD カードを **前面 SD1 スロット** へ挿し、シリアルコンソール（`115200 8N1`）を接続すると `ttyPS0` 上で IEx が起動します。U-Boot シリアル番号が未設定の場合は、`eth0` の MAC アドレス下位 6 桁へフォールバックしたホスト名（`nerves-<6-hex>.local`）が自動付与されます。
 
 カスタムシステムの作成、`PREEMPT_RT` の ON/OFF 切替、ローカルでのシステム artifact ビルド手順は [docs/for-developers.ja.md](docs/for-developers.ja.md) を参照してください。
 
@@ -100,7 +104,7 @@ config :vintage_net,
 
 ## FA-M3 モジュールと `libm3.so`
 
-[`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) の常駐 12 ドライバ（`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`）はすべてカーネル組込（`=y`）となっており、Erlang VM 起動前に 3 段依存順で自動初期化され、`/dev/m3sysctl`・`/dev/m3io`・`/dev/m3cpu`・`/dev/m3ras`・`/dev/m3dev`・`/dev/m3wdt`・`/dev/m3mcom`・`/dev/m3flnet` を公開します。
+[`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) の常駐 12 ドライバ（`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`）はすべてカーネル組込（`=y`）となっており、Erlang VM 起動前に 3 段依存順で自動初期化され（`F3LR01-0N` 光増設サブユニットの起動時検出・実行時ホットアドにも対応）、`/dev/m3sysctl`・`/dev/m3io`・`/dev/m3cpu`・`/dev/m3ras`・`/dev/m3dev`・`/dev/m3wdt`・`/dev/m3mcom`・`/dev/m3flnet` を公開します。
 
 ### ユーザー所有 `libm3.so` の最短配置手順
 

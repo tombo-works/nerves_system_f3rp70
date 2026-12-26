@@ -46,7 +46,7 @@ M3_INCLUDE_DIR ?= $(CURDIR)/c_src/yokogawa_include
 M3_LIB_DIR     ?= $(NERVES_APP)/rootfs_overlay/usr/lib
 
 CFLAGS  += -I$(M3_INCLUDE_DIR)
-LDFLAGS += -L$(M3_LIB_DIR) -lm3
+LDFLAGS += -L$(M3_LIB_DIR) -l:libm3.so.1
 ```
 
 Because `libm3.so.1` opens `/dev/m3*` (except `/dev/m3wdt`) inside its shared-library constructor when loaded, monolithic `=y` initialization guarantees all 12 drivers are already ready by the time `:erlang.load_nif/2` runs.

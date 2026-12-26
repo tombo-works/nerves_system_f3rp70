@@ -14,20 +14,21 @@ mix nerves.artifact.build
 mix nerves.artifact.checksum
 ```
 
-> **注記（リリース前のローカル BSP キャッシュ）:** `f3rp70-linux-bsp` の `v0.1.0` タグが GitHub 上で公開される前にローカルビルドする場合は、`mix nerves.artifact.build` 実行前に `../f3rp70-linux-bsp` から Buildroot ダウンロードキャッシュを事前作成してください：
+> **注記（リリース前のローカル BSP キャッシュ）:** `package/f3rp70-bsp/f3rp70-bsp.mk` の `HOST_F3RP70_BSP_VERSION` に対応する `f3rp70-linux-bsp` タグが GitHub 上で公開される前にローカルビルドする場合は、`mix nerves.artifact.build` 実行前に `../f3rp70-linux-bsp` から Buildroot ダウンロードキャッシュを事前作成してください（`<VERSION>` は `HOST_F3RP70_BSP_VERSION` の値、例 `0.1.0-rc.3` へ置換）：
 >
 > ```sh
 > mkdir -p ~/.nerves/dl/f3rp70-bsp
 > git -C ../f3rp70-linux-bsp archive --format=tar.gz \
->   --prefix=f3rp70-bsp-0.1.0/ \
->   -o ~/.nerves/dl/f3rp70-bsp/f3rp70-bsp-0.1.0.tar.gz HEAD
+>   --prefix=f3rp70-bsp-<VERSION>/ \
+>   -o ~/.nerves/dl/f3rp70-bsp/f3rp70-bsp-<VERSION>.tar.gz HEAD
 > ```
 
 ### ツールチェーン・Buildroot の注意点
 
 - **外部ツールチェーン**: `BR2_TOOLCHAIN_EXTERNAL_CUSTOM=y` と `nerves_toolchain_armv7_nerves_linux_gnueabihf v15.3.1`（`3EB2D2F`, GCC 15.3 / glibc 2.43 / Linux 6.0 headers）を使用します。Nerves 公式ツールチェーンに Fortran / OpenMP が含まれるため、Buildroot 外部ツールチェーン検査仕様上 `BR2_TOOLCHAIN_EXTERNAL_FORTRAN=y` および `BR2_TOOLCHAIN_EXTERNAL_OPENMP=y` が必須です。
 - **FPU / NEON**: Buildroot（`BR2_ARM_ENABLE_NEON=y`, `BR2_ARM_FPU_NEON=y`）と `mix.exs`（`TARGET_GCC_FLAGS` `-mfpu=neon`）の双方を Cortex-A9 VFPv3-D32 + NEON で統一しています。
-- **ネットワークパッケージ**: `BR2_PACKAGE_NFTABLES=y` が `BR2_PACKAGE_LIBNFTNL` と `BR2_PACKAGE_LIBMNL`（`vintage_net` も使用）を自動選択します。`BR2_PACKAGE_NFTABLES` を外す場合は `BR2_PACKAGE_LIBMNL=y` を明示有効化してください。
+- **ネットワークパッケージ**: `BR2_PACKAGE_NFTABLES=y` が `BR2_PACKAGE_LIBNFTNL` と `BR2_PACKAGE_LIBMNL`（`vintage_net` も使用）を自動選択します。`BR2_PACKAGE_NFTABLES` を外す場合は `BR2_PACKAGE_LIBMNL=y` を明示有効化してください。また `BR2_PACKAGE_LIBNL=y` を有効化しているため、`nerves_pack` を含む標準の `mix nerves.new` プロジェクトを `vintage_net_wifi` の除外なしでビルドできます。
+- **ホスト名・ボード ID**: `/etc/boardid.config` は U-Boot シリアル番号未設定時に `eth0` の MAC アドレス下位 6 桁へフォールバック（`-b macaddr -n 6`）し、`erlinit.config` が `nerves-%-.6s` としてホスト名を付与します。
 
 ## `PREEMPT_RT` の ON / OFF 切替
 

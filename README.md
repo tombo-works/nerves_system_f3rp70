@@ -16,7 +16,7 @@ Base **Nerves 2** system for the **Yokogawa e-RT3 F3RP70-2L** industrial PLC CPU
 Key highlights:
 
 - **CIP Linux 6.12 LTS (`PREEMPT_RT`)**: Built on the [Civil Infrastructure Platform (CIP)](https://www.cip-project.org/) long-term support Linux 6.12 kernel with real-time preemption enabled by default.
-- **Yokogawa FA-M3 module support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), with verified compatibility for user-supplied `libm3.so`.
+- **Yokogawa FA-M3 module support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), including optical expansion subunit (`F3LR01-0N`) support and verified compatibility for user-supplied `libm3.so`.
 - **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the core 32-bit ARM userspace, Erlang/OTP 29 runtime, C NIFs, and battery-backed RTC (1970–2069). See [docs/y2038.md](docs/y2038.md).
 - **Non-destructive SD boot & A/B OTA**: Leaves the factory QSPI U-Boot untouched. Insert the SD card to run Nerves 2 with A/B OTA upgrades; remove it to return to the factory prompt.
 - **Industrial networking built in**: Dual 1 Gbps Ethernet plus `nftables` (`nft`, firewall / NAT / port forwarding), `WireGuard`, `TUN`, 802.1Q VLAN, and L2 Bridge.
@@ -37,7 +37,7 @@ Key highlights:
 | UART / IEx terminal | `ttyPS0` (115200 8N1, console only) |
 | Ethernet | Dual 1 Gbps (`eth0`, `eth1`) |
 | Networking | `nftables` (`nft`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge |
-| FA-M3 / PLC bus | 12 built-in drivers (`/dev/m3*`) via `f3rp70-linux-bsp` |
+| FA-M3 / PLC bus | 12 built-in drivers (`/dev/m3*`, including `F3LR01-0N` optical expansion subunit) via `f3rp70-linux-bsp` |
 | GPIO | Internal only (`gpiochip0`, no external pins; use `/dev/m3io` for I/O) |
 | I2C | Internal only (`/dev/i2c-0`, `/dev/i2c-1`, no external pins) |
 | SPI | Internal only (`spi1.0`, unbound by default, no external pins) |
@@ -46,9 +46,11 @@ Key highlights:
 
 ## Using
 
-Add `:nerves_system_f3rp70` to your Nerves 2 project's `mix.exs`:
+Add `:f3rp70` to `@all_targets` (for projects generated with `mix nerves.new`) and add `:nerves_system_f3rp70` to `deps/0` in your Nerves 2 project's `mix.exs`:
 
 ```elixir
+@all_targets [:rpi, :rpi0, :rpi2, :rpi3, :rpi3a, :rpi4, :rpi5, :bbb, :osd32mp1, :x86_64, :grisp2, :mangopi_mq_pro, :f3rp70]
+
 defp deps do
   [
     {:nerves, "~> 2.0 or ~> 2.0.0-dev", runtime: false},
@@ -56,6 +58,8 @@ defp deps do
   ]
 end
 ```
+
+Standard `mix nerves.new` projects using `nerves_pack` compile out of the box (`BR2_PACKAGE_LIBNL=y` is enabled in this system, so you do not need to remove `vintage_net_wifi`).
 
 Build and burn to a full-size SD card (2 GiB or larger recommended):
 
@@ -66,7 +70,7 @@ mix firmware
 mix burn
 ```
 
-Insert the SD card into the **front SD1 slot** and connect a serial console (`115200 8N1`) to access IEx on `ttyPS0`.
+Insert the SD card into the **front SD1 slot** and connect a serial console (`115200 8N1`) to access IEx on `ttyPS0`. When no U-Boot serial number is provisioned, the board falls back to the lower 6 hex digits of `eth0`'s MAC address (`nerves-<6-hex>.local`).
 
 If you want to customize this Nerves system, switch `PREEMPT_RT` ON/OFF, or build the system artifact locally, see [docs/for-developers.md](docs/for-developers.md).
 
@@ -100,7 +104,7 @@ The monolithic kernel also includes built-in support for `nftables` (with the `n
 
 ## FA-M3 Modules & `libm3.so`
 
-All 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) (`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`) are built into the kernel and initialize automatically in 3-tier dependency order before the Erlang VM starts, exposing `/dev/m3sysctl`, `/dev/m3io`, `/dev/m3cpu`, `/dev/m3ras`, `/dev/m3dev`, `/dev/m3wdt`, `/dev/m3mcom`, and `/dev/m3flnet`.
+All 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) (`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`) are built into the kernel and initialize automatically in 3-tier dependency order before the Erlang VM starts (including boot-time and runtime hot-add support for `F3LR01-0N` optical expansion subunits), exposing `/dev/m3sysctl`, `/dev/m3io`, `/dev/m3cpu`, `/dev/m3ras`, `/dev/m3dev`, `/dev/m3wdt`, `/dev/m3mcom`, and `/dev/m3flnet`.
 
 ### Quick Setup for User-Supplied `libm3.so`
 

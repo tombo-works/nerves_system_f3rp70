@@ -14,20 +14,21 @@ mix nerves.artifact.build
 mix nerves.artifact.checksum
 ```
 
-> **Note (Pre-release Local BSP Cache):** Until `f3rp70-linux-bsp` `v0.1.0` is published as a GitHub tag, pre-populate the Buildroot download cache from a local clone of `../f3rp70-linux-bsp` before running `mix nerves.artifact.build`:
+> **Note (Pre-release Local BSP Cache):** Until the `f3rp70-linux-bsp` tag referenced by `HOST_F3RP70_BSP_VERSION` in `package/f3rp70-bsp/f3rp70-bsp.mk` is published on GitHub, pre-populate the Buildroot download cache from a local clone of `../f3rp70-linux-bsp` before running `mix nerves.artifact.build` (replace `<VERSION>` with `HOST_F3RP70_BSP_VERSION`, e.g. `0.1.0-rc.3`):
 >
 > ```sh
 > mkdir -p ~/.nerves/dl/f3rp70-bsp
 > git -C ../f3rp70-linux-bsp archive --format=tar.gz \
->   --prefix=f3rp70-bsp-0.1.0/ \
->   -o ~/.nerves/dl/f3rp70-bsp/f3rp70-bsp-0.1.0.tar.gz HEAD
+>   --prefix=f3rp70-bsp-<VERSION>/ \
+>   -o ~/.nerves/dl/f3rp70-bsp/f3rp70-bsp-<VERSION>.tar.gz HEAD
 > ```
 
 ### Toolchain & Buildroot Notes
 
 - **External toolchain**: Uses `BR2_TOOLCHAIN_EXTERNAL_CUSTOM=y` with `nerves_toolchain_armv7_nerves_linux_gnueabihf v15.3.1` (`3EB2D2F`, GCC 15.3 / glibc 2.43 / Linux 6.0 headers). `BR2_TOOLCHAIN_EXTERNAL_FORTRAN=y` and `BR2_TOOLCHAIN_EXTERNAL_OPENMP=y` are required by Buildroot's external toolchain checks because the prebuilt Nerves toolchain includes Fortran and OpenMP.
 - **FPU / NEON**: Both Buildroot (`BR2_ARM_ENABLE_NEON=y`, `BR2_ARM_FPU_NEON=y`) and `mix.exs` (`TARGET_GCC_FLAGS` `-mfpu=neon`) target Cortex-A9 VFPv3-D32 + NEON.
-- **Networking packages**: `BR2_PACKAGE_NFTABLES=y` automatically selects `BR2_PACKAGE_LIBNFTNL` and `BR2_PACKAGE_LIBMNL` (also used by `vintage_net`). If you remove `BR2_PACKAGE_NFTABLES`, re-enable `BR2_PACKAGE_LIBMNL=y`.
+- **Networking packages**: `BR2_PACKAGE_NFTABLES=y` automatically selects `BR2_PACKAGE_LIBNFTNL` and `BR2_PACKAGE_LIBMNL` (also used by `vintage_net`). If you remove `BR2_PACKAGE_NFTABLES`, re-enable `BR2_PACKAGE_LIBMNL=y`. `BR2_PACKAGE_LIBNL=y` is also enabled so standard `mix nerves.new` projects using `nerves_pack` compile without removing `vintage_net_wifi`.
+- **Hostname / board ID**: `/etc/boardid.config` falls back to the lower 6 hex digits of `eth0`'s MAC address (`-b macaddr -n 6`) when no U-Boot serial number is provisioned, and `erlinit.config` assigns hostnames as `nerves-%-.6s`.
 
 ## Switching Between `PREEMPT_RT` ON and OFF
 

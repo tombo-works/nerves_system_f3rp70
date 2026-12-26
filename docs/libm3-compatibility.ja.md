@@ -46,7 +46,7 @@ M3_INCLUDE_DIR ?= $(CURDIR)/c_src/yokogawa_include
 M3_LIB_DIR     ?= $(NERVES_APP)/rootfs_overlay/usr/lib
 
 CFLAGS  += -I$(M3_INCLUDE_DIR)
-LDFLAGS += -L$(M3_LIB_DIR) -lm3
+LDFLAGS += -L$(M3_LIB_DIR) -l:libm3.so.1
 ```
 
 `libm3.so.1` はロード時の共有ライブラリコンストラクタで `/dev/m3*`（`/dev/m3wdt` を除く）を `open()` しますが、モノリシック `=y` 組込により `:erlang.load_nif/2` 実行時点ではすでに全 12 ドライバの初期化が完了していることが保証されます。

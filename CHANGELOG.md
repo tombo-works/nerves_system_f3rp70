@@ -12,6 +12,13 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
+## v0.5.0-rc.6
+
+* Changes
+  * Update `f3rp70-linux-bsp` (`host-f3rp70-bsp`) from `v0.1.0-rc.2` to `v0.1.0-rc.3`, adding optical expansion subunit (`F3LR01-0N`) support (boot-time scan, runtime hot-add / power-cycle re-initialization) and `PREEMPT_RT` / locking / DMA / Kconfig hardening across `f3rp70-{bus,m3io,m3cpu,m3dev,m3mcom,m3flnet}`.
+  * Remove the unsafe `/dev/i2c-1` `nerves_key` example comment from `/etc/boardid.config`.
+  * Update bilingual documentation (`README`, `docs/libm3-compatibility`, `docs/for-developers`): fix `libm3.so.1` linker flag (`-l:libm3.so.1`), document `F3LR01-0N` expansion subunit support, `@all_targets` `:f3rp70` setup for `mix nerves.new` + `nerves_pack` (`BR2_PACKAGE_LIBNL=y`), and the 6-hex MAC fallback hostname (`nerves-<6-hex>.local`).
+
 ## v0.5.0-rc.5
 
 * Breaking Changes
