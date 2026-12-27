@@ -54,4 +54,5 @@ Because `libm3.so.1` opens `/dev/m3*` (except `/dev/m3wdt`) inside its shared-li
 ## ABI & Y2038 Compatibility Notes
 
 - **ARM32 little-endian ABI & custom errno**: All `/dev/m3*` ioctl layouts, SysV IPC interrupt notifications (`CONFIG_SYSVIPC=y`, `f3rp70_do_msgsnd()`), 8 MiB SRAM partitioning, and subsystem-specific negative errno codes (157–460 range) are preserved.
+- **Optical expansion subunit (`F3LR01-0N`)**: Supports both boot-time automatic detection and runtime hot-add / power-cycle re-initialization for expansion subunits connected via `F3LR01-0N`.
 - **Y2038 compatibility**: Static ABI audit and hardware verification confirmed that `libm3.so.1.0.2` imports zero `time_t` / `stat` symbols and runs unmodified from 64-bit `time_t` Elixir NIFs and C binaries past 2038. See [docs/y2038.md](y2038.md#proprietary-yokogawa-libraries) and [docs/y2038.md — NIF Guidelines](y2038.md#nif-guidelines).

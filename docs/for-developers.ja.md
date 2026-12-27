@@ -6,7 +6,7 @@
 
 ## ローカルビルド手順
 
-システム artifact のビルド（`mix nerves.artifact.build`）は Docker / Podman コンテナ内で実行され、`~/.nerves/dl` が `/workspace/dl` へマウントされます。
+システム artifact のビルド（`mix nerves.artifact.build`）は Docker / Podman コンテナ内で実行され、`~/.nerves/dl` が `/workspace/dl` へマウントされます（ホストでのビルド・書込みには `fwup >= 1.12.0` が必要です）。
 
 ```sh
 mix deps.get
@@ -39,7 +39,7 @@ mix nerves.artifact.checksum
 
 ## パーティションレイアウト
 
-`fwup/fwup_include/fwup-common.conf` の全パーティションは 1 MiB 境界（512 バイトセクタ）へ整列しています。最小 SD 容量は約 1.1 GiB（2 GiB 以上推奨）です。なお `fwup` の MBR インデックスは 0 始まり（`p0`/`p1`/`p2`）であり、Linux の `/dev/mmcblk0p1`/`p2`/`p3` に対応します。
+`fwup/fwup_include/fwup-common.conf` の全パーティションは 1 MiB 境界（512 バイトセクタ）へ整列しています。最小 SD 容量は約 1.1 GiB（2 GiB 以上推奨）です。なお `fwup` の MBR インデックスは 0 始まり（`p0`/`p1`/`p2`）であり、Linux の `/dev/rootdisk0p1`/`p2`/`p3`（SD1 時は `/dev/mmcblk0p*`、SD2 時は `/dev/mmcblk1p*`）に対応します。
 
 | 領域 | 開始セクタ | セクタ数 | サイズ | 備考 |
 | --- | ---: | ---: | --- | --- |

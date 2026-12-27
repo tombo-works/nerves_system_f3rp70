@@ -6,7 +6,7 @@ This document is for developers customizing `nerves_system_f3rp70`, building the
 
 ## Building Locally
 
-System artifact builds (`mix nerves.artifact.build`) run inside Docker/Podman with `~/.nerves/dl` mounted at `/workspace/dl`.
+System artifact builds (`mix nerves.artifact.build`) run inside Docker/Podman with `~/.nerves/dl` mounted at `/workspace/dl` (host builds/burning require `fwup >= 1.12.0`).
 
 ```sh
 mix deps.get
@@ -39,7 +39,7 @@ mix nerves.artifact.checksum
 
 ## Partition Layout
 
-All partitions in `fwup/fwup_include/fwup-common.conf` are 1 MiB-aligned (512-byte sectors). Minimum SD card size is ~1.1 GiB (2 GiB+ recommended). Note that `fwup` uses 0-based MBR partition indices (`p0`/`p1`/`p2`), which correspond to Linux `/dev/mmcblk0p1`/`p2`/`p3`.
+All partitions in `fwup/fwup_include/fwup-common.conf` are 1 MiB-aligned (512-byte sectors). Minimum SD card size is ~1.1 GiB (2 GiB+ recommended). Note that `fwup` uses 0-based MBR partition indices (`p0`/`p1`/`p2`), which correspond to Linux `/dev/rootdisk0p1`/`p2`/`p3` (`/dev/mmcblk0p*` on SD1 or `/dev/mmcblk1p*` on SD2).
 
 | Region | Start Sector | Sector Count | Size | Notes |
 | --- | ---: | ---: | --- | --- |

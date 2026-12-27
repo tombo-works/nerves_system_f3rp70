@@ -11,6 +11,12 @@ CONFIG_LOCALVERSION=""
 # Nerves Heart requires NOWAYOUT so the hardware WDT cannot be stopped once opened
 CONFIG_WATCHDOG_NOWAYOUT=y
 
+# FPU / NEON kernel-mode crypto acceleration (WireGuard / TLS)
+CONFIG_KERNEL_MODE_NEON=y
+CONFIG_CRYPTO_AES_ARM_BS=y
+CONFIG_CRYPTO_CHACHA20_NEON=y
+CONFIG_CRYPTO_POLY1305_ARM=y
+
 # Built-in F3RP70 3-tier resident drivers (Level 1 -> Level 2 -> Level 3)
 CONFIG_F3RP70_DRIVERS=y
 CONFIG_F3RP70_SYSHW=y
@@ -68,3 +74,4 @@ CONFIG_NFT_REDIR=y
 CONFIG_NFT_REJECT=y
 CONFIG_NFT_LIMIT=y
 CONFIG_NFT_LOG=y
+CONFIG_NF_LOG_SYSLOG=y

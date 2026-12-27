@@ -53,7 +53,7 @@ This release updates Erlang/OTP from 24.1.2 to 24.1.4.
 
 ## v0.3.1
 
-This release fixes [a bug](https://github.com/pojiro/nerves_system_f3rp70/issues/4) in v0.3.0 that blocked the Erlang VM starting.
+This release fixes [a bug](https://github.com/tombo-works/nerves_system_f3rp70/issues/4) in v0.3.0 that blocked the Erlang VM starting.
 
 ## v0.3.0
 

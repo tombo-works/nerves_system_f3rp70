@@ -29,11 +29,11 @@
 | --- | --- |
 | CPU | Dual 32-bit ARM Cortex-A9 MPCore @ 866 MHz（VFPv3-D32 / NEON） |
 | メモリ | 1 GiB DDR3 SDRAM |
-| ストレージ（SD） | 2 スロット: 前面 SD1（`/dev/mmcblk0`, 既定起動）・内部 SD2（`/dev/mmcblk1`, データ用） |
-| ストレージ（オンボード） | QSPI NOR、256 MiB 並列 NOR、バッテリバックアップ SRAM |
+| ストレージ（SD） | 2 スロット: 前面 SD1（`/dev/mmcblk0`, 優先）・内部 SD2（`/dev/mmcblk1`）。どちらのスロットからも無設定で自動起動 |
+| ストレージ（オンボード） | QSPI NOR（`/dev/mtd2` 末尾 64 KiB RO）、256 MiB 並列 NOR（`/dev/mtd0`）、バッテリバックアップ SRAM（`/dev/mtd1`） |
 | Linux カーネル | [CIP Linux](https://www.cip-project.org/) `6.12.111-cip32` + `rt21`（`PREEMPT_RT`, モノリシック） |
 | Rootfs | SquashFS、EROFS、または読み取り専用 ext4 |
-| アプリデータ領域 | `/root` に `f2fs`（`/dev/mmcblk0p3`, 初回起動時に自動フォーマット） |
+| アプリデータ領域 | `/root` に `f2fs`（`/dev/rootdisk0p3`, 初回起動時に自動フォーマット） |
 | UART / IEx 端末 | `ttyPS0`（115200 8N1、コンソール専用） |
 | Ethernet | Dual 1 Gbps（`eth0`, `eth1`） |
 | ネットワーク機能 | `nftables`（`nft`）、`WireGuard`、`TUN`、802.1Q VLAN、L2 Bridge |
@@ -59,9 +59,9 @@ defp deps do
 end
 ```
 
-本システムでは `BR2_PACKAGE_LIBNL=y` を有効化しているため、`nerves_pack` を含む標準の `mix nerves.new` プロジェクトを `vintage_net_wifi` の除外なしでそのままビルドできます。
+本システムでは `BR2_PACKAGE_LIBNL=y` を有効化しているため、`nerves_pack` を含む標準の `mix nerves.new` プロジェクトを `vintage_net_wifi` の除外なしでそのままビルドできます。なお `checksum.exs` は CI リリース添付後に後追い登録されるため、Git タグ直参照（`github: ..., tag: ...`）ではなく公開済みの Hex パッケージからの利用を推奨します。
 
-ビルドしてフルサイズ SD カード（2 GiB 以上推奨）へ書き込みます：
+ビルドしてフルサイズ SD カード（2 GiB 以上推奨、ホストに `fwup >= 1.12.0` が必要）へ書き込みます：
 
 ```sh
 export MIX_TARGET=f3rp70
@@ -70,7 +70,7 @@ mix firmware
 mix burn
 ```
 
-SD カードを **前面 SD1 スロット** へ挿し、シリアルコンソール（`115200 8N1`）を接続すると `ttyPS0` 上で IEx が起動します。U-Boot シリアル番号が未設定の場合は、`eth0` の MAC アドレス下位 6 桁へフォールバックしたホスト名（`nerves-<6-hex>.local`）が自動付与されます。
+SD カードを **前面 SD1 スロット**（両スロットに起動可能 SD がある場合は SD1 優先）または **内部 SD2 スロット** へ挿し、シリアルコンソール（`115200 8N1`）を接続すると `ttyPS0` 上で IEx が起動します。U-Boot シリアル番号が未設定の場合は、`eth0` の MAC アドレス下位 6 桁へフォールバックしたホスト名（`nerves-<6-hex>.local`）が自動付与されます。
 
 カスタムシステムの作成、`PREEMPT_RT` の ON/OFF 切替、ローカルでのシステム artifact ビルド手順は [docs/for-developers.ja.md](docs/for-developers.ja.md) を参照してください。
 
@@ -157,7 +157,7 @@ Nerves 2 ではアプリの `config/config.exs` で Rootfs 形式を選択でき
 
 ### 起動スロットと `uEnv.txt` の差し替え
 
-既定では **前面 SD1（`/dev/mmcblk0`）** から `bootdelay=0` で起動し、内部 SD2（`/dev/mmcblk1`）をアプリデータ用途に空けています。
+同一イメージのまま **前面 SD1（`/dev/mmcblk0`）・内部 SD2（`/dev/mmcblk1`）のどちらからも設定変更なしで自動起動** できます。工場出荷 QSPI U-Boot が起動元に応じて `${bootenv_drv}`（`0`=SD1, `1`=SD2、両方挿入時は SD1 優先）を自動設定し、`erlinit` が `/dev/rootdisk0`・`/dev/rootdisk0p3` を起動ディスクへ自動リンクします。既定は `bootdelay=0` です。
 
 `fwup.conf` を複製せずに `uEnv.txt`（`bootdelay=2` や独自カーネル引数など）を変更するには、`fwup` が参照する環境変数 `F3RP70_UENV_TXT` を上書きします：
 
@@ -171,28 +171,24 @@ Nerves 2 ではアプリの `config/config.exs` で Rootfs 形式を選択でき
   System.put_env("F3RP70_UENV_TXT", Path.expand("uEnv.txt", __DIR__))
   ```
 
-開発・復旧時に工場出荷 U-Boot プロンプトへ停止するには、前面 SD カードを抜くか `uEnv.txt` を `bootdelay=2` へ変更してください。
+開発・復旧時に工場出荷 U-Boot プロンプトへ停止するには、起動用 SD カードを抜くか `uEnv.txt` を `bootdelay=2` へ変更してください。
 
-スロットを逆転して **内部 SD2（`/dev/mmcblk1`）** から起動したい場合は、アプリ側で次の 4 点をすべて上書きしてください：
-
-1. `uEnv.txt`（`F3RP70_UENV_TXT` 経由）: `boot_mmc=0` を `boot_mmc=1` へ変更。
-2. `fwup` 変数: `NERVES_FW_DEVPATH=/dev/mmcblk1` および `NERVES_FW_APPLICATION_PART0_DEVPATH=/dev/mmcblk1p3` を設定。
-3. `rootfs_overlay/etc/erlinit.config`: `/root` のマウント元を `/dev/mmcblk1p3` へ変更。
-4. `rootfs_overlay/etc/fw_env.config`: 対象デバイスを `/dev/mmcblk1` へ変更。
-
-### A/B OTA アップグレードとファームウェア検証
+### A/B OTA アップグレード・ファームウェア検証・Watchdog
 
 工場出荷 QSPI U-Boot を無改変のまま維持するため、**MBR スワップ方式の A/B レイアウト** を採用しています：
 
 - 初回書込み（`complete`）時は検証済み（`nerves_fw_validated="1"`）として書き込まれます。
 - OTA 更新（`upgrade.a` / `upgrade.b`）は現在スロットが検証済みであることを要求し、新スロットを **未検証（`nerves_fw_validated="0"`）** で書き込みます。
 - 新スロット起動後、アプリケーション（または `nerves_hub_link`）が自己診断通過後に `Nerves.Runtime.validate_firmware/0` を呼んで確定するか、異常時は `Nerves.Runtime.revert/0` で前スロットへ戻します。
+- **電源断・起動不能時の復旧**: OTA は `uboot-env` 更新後に SD の MBR を書き換える方式であり（工場 QSPI U-Boot に自動ロールバック機能はないため）、この一瞬の隙間での電源断やカーネル起動不良時は、SD カードを抜いてホスト PC で `mix burn` 再書込み（または正常 SD へ差し替え）することで復旧できます。工場 QSPI U-Boot は一切影響を受けません。
+- **ハードウェア Watchdog（`CONFIG_WATCHDOG_NOWAYOUT=y`）**: `nerves_heart` が `/dev/watchdog0`（`cdns_wdt`）を開くと停止不可となり、更新が止まると 10 秒以内に強制ハードリセットされます。対話デバッグ中は `:heart.set_cmd("snooze")` で一時猶予できます（[docs/for-developers.ja.md](docs/for-developers.ja.md#watchdog-アーキテクチャ)）。
 
 ## 制限事項
 
 - **対応ハードウェア**: 実機検証済みは **F3RP70-2L**（`zynq-f3rp70.dtb`）のみです。`F3RP70-1R` 等その他バリアントは未検証です。
-- **ブートローダ自動ロールバック非対応**: 工場出荷 QSPI U-Boot 固定＋MBR スワップ方式のため、カーネル起動自体に失敗した場合のブートローダによる自動ロールバックには非対応です。
-- **SD カード推奨**: 長期安定運用のため、microSD 変換アダプタを使わないフルサイズ SD カードを推奨します。既定起動スロットは前面 SD1（`/dev/mmcblk0`）です。
+- **工場出荷 QSPI NOR 保護と MTD マップ**: **工場出荷 QSPI NOR フラッシュを絶対に消去・書込みしないでください**。非公開の工場出荷 `BOOT.BIN`（FSBL・FPGA ビットストリーム・工場 U-Boot）および個体 MAC/機種名領域が格納されており、破損すると本体が起動不能になります。Linux からは末尾 64 KiB のみを `/dev/mtd2`（`reserved`・読取専用）として露出し、`CONFIG_MTD_SPI_NOR_SWP_KEEP=y` と `CONFIG_MTD_PARTITIONED_MASTER=n` により先頭 `BOOT.BIN` 領域を非露出に保っています（`/dev/mtd0`＝256 MiB 並列 NOR `user`、`/dev/mtd1`＝7.5 MiB バッテリバックアップ ユーザー SRAM `user sram`）。
+- **ブートローダ自動ロールバック非対応**: 工場出荷 QSPI U-Boot 固定＋MBR スワップ方式のため、カーネル起動自体に失敗した場合のブートローダによる自動ロールバックには非対応です（SD カードの再書込みまたは差し替えで復旧してください）。
+- **SD カード推奨**: 長期安定運用のため、microSD 変換アダプタを使わないフルサイズ SD カードを推奨します。前面 SD1（`/dev/mmcblk0`, 優先）・内部 SD2（`/dev/mmcblk1`）のどちらからも設定変更なしで自動起動できます。
 - **非 RT 検証範囲**: `nerves_defconfig` の 2 行編集で非 RT ビルドも可能ですが（[docs/for-developers.ja.md](docs/for-developers.ja.md)）、実機起動検証は `PREEMPT_RT` 有効版で実施しています。
 - **GPIO / I2C / SPI は内部専用**: F3RP70-2L にはユーザー向け外部ピンヘッダがありません（外部 I/O は `/dev/m3io` 経由の FA-M3 モジュールを使用してください）。`/dev/i2c-1` は前面 LED/COM/MODE コントローラと共用のため意図しない書込みを避けてください。`SPI0`（`spi1.0`, `ykgw,f3rp70-spi-port`）は `spidev` 組込済みですが上流 Linux DT 規約に従い既定未バインドです（必要時のみ `driver_override` でバインドしてください）。
 

@@ -29,11 +29,11 @@ Key highlights:
 | --- | --- |
 | CPU | Dual 32-bit ARM Cortex-A9 MPCore @ 866 MHz (VFPv3-D32 / NEON) |
 | Memory | 1 GiB DDR3 SDRAM |
-| Storage (SD) | Two SD slots: front SD1 (`/dev/mmcblk0`, default boot) and internal SD2 (`/dev/mmcblk1`, data) |
-| Storage (Onboard) | QSPI NOR, 256 MiB parallel NOR, battery-backed SRAM |
+| Storage (SD) | Two SD slots: front SD1 (`/dev/mmcblk0`, priority) and internal SD2 (`/dev/mmcblk1`); boots automatically from either slot |
+| Storage (Onboard) | QSPI NOR (`/dev/mtd2` trailing 64 KiB RO), 256 MiB parallel NOR (`/dev/mtd0`), battery-backed SRAM (`/dev/mtd1`) |
 | Linux kernel | [CIP Linux](https://www.cip-project.org/) `6.12.111-cip32` + `rt21` (`PREEMPT_RT`, monolithic) |
 | Rootfs | SquashFS, EROFS, or read-only ext4 |
-| Application data | `f2fs` on `/root` (`/dev/mmcblk0p3`, auto-formatted on first boot) |
+| Application data | `f2fs` on `/root` (`/dev/rootdisk0p3`, auto-formatted on first boot) |
 | UART / IEx terminal | `ttyPS0` (115200 8N1, console only) |
 | Ethernet | Dual 1 Gbps (`eth0`, `eth1`) |
 | Networking | `nftables` (`nft`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge |
@@ -59,9 +59,9 @@ defp deps do
 end
 ```
 
-Standard `mix nerves.new` projects using `nerves_pack` compile out of the box (`BR2_PACKAGE_LIBNL=y` is enabled in this system, so you do not need to remove `vintage_net_wifi`).
+Standard `mix nerves.new` projects using `nerves_pack` compile out of the box (`BR2_PACKAGE_LIBNL=y` is enabled in this system, so you do not need to remove `vintage_net_wifi`). Use the published Hex package rather than a direct Git tag reference (`github: ..., tag: ...`), because `checksum.exs` is recorded after the CI release artifact is uploaded.
 
-Build and burn to a full-size SD card (2 GiB or larger recommended):
+Build and burn to a full-size SD card (2 GiB or larger recommended; requires `fwup >= 1.12.0` on the host):
 
 ```sh
 export MIX_TARGET=f3rp70
@@ -70,7 +70,7 @@ mix firmware
 mix burn
 ```
 
-Insert the SD card into the **front SD1 slot** and connect a serial console (`115200 8N1`) to access IEx on `ttyPS0`. When no U-Boot serial number is provisioned, the board falls back to the lower 6 hex digits of `eth0`'s MAC address (`nerves-<6-hex>.local`).
+Insert the SD card into either the **front SD1 slot** (priority if both slots contain a bootable SD) or the **internal SD2 slot** and connect a serial console (`115200 8N1`) to access IEx on `ttyPS0`. When no U-Boot serial number is provisioned, the board falls back to the lower 6 hex digits of `eth0`'s MAC address (`nerves-<6-hex>.local`).
 
 If you want to customize this Nerves system, switch `PREEMPT_RT` ON/OFF, or build the system artifact locally, see [docs/for-developers.md](docs/for-developers.md).
 
@@ -157,7 +157,7 @@ Nerves 2 supports selecting the root filesystem format in your application's `co
 
 ### Boot Slot & Overriding `uEnv.txt`
 
-By default, the system boots from **front SD1 (`/dev/mmcblk0`)** with `bootdelay=0`, leaving internal SD2 (`/dev/mmcblk1`) free for application data.
+The same firmware image boots automatically from **either front SD1 (`/dev/mmcblk0`) or internal SD2 (`/dev/mmcblk1`) with zero configuration changes**: factory QSPI U-Boot sets `${bootenv_drv}` (`0` for SD1, `1` for SD2; SD1 takes priority if both slots hold a bootable SD), and `erlinit` maps `/dev/rootdisk0` / `/dev/rootdisk0p3` to the active boot disk automatically. `bootdelay=0` is set by default.
 
 To customize `uEnv.txt` (such as setting `bootdelay=2` or custom kernel arguments) without copying `fwup.conf`, override the `F3RP70_UENV_TXT` variable that `fwup` reads from the environment:
 
@@ -171,28 +171,24 @@ To customize `uEnv.txt` (such as setting `bootdelay=2` or custom kernel argument
   System.put_env("F3RP70_UENV_TXT", Path.expand("uEnv.txt", __DIR__))
   ```
 
-To pause at the factory U-Boot prompt during development or recovery, either remove the front SD card or set `bootdelay=2` in `uEnv.txt`.
+To pause at the factory U-Boot prompt during development or recovery, either remove the boot SD card or set `bootdelay=2` in `uEnv.txt`.
 
-To reverse the slots and boot from **internal SD2 (`/dev/mmcblk1`)** while using SD1 for data, override all four device references in your application:
-
-1. `uEnv.txt` (via `F3RP70_UENV_TXT`): change `boot_mmc=0` to `boot_mmc=1`.
-2. `fwup` variables: set `NERVES_FW_DEVPATH=/dev/mmcblk1` and `NERVES_FW_APPLICATION_PART0_DEVPATH=/dev/mmcblk1p3`.
-3. `rootfs_overlay/etc/erlinit.config`: mount `/dev/mmcblk1p3` on `/root`.
-4. `rootfs_overlay/etc/fw_env.config`: point to `/dev/mmcblk1`.
-
-### A/B OTA Upgrades & Firmware Validation
+### A/B OTA Upgrades, Firmware Validation, and Watchdog
 
 This system uses an **MBR-swap A/B layout** so the factory QSPI U-Boot is never modified:
 
 - Initial provisioning (`complete`) marks the firmware validated (`nerves_fw_validated="1"`).
 - OTA upgrades (`upgrade.a` / `upgrade.b`) require the currently running slot to be validated and write the new slot as **unvalidated (`nerves_fw_validated="0"`)**.
 - After booting the new slot, your application (or `nerves_hub_link`) must call `Nerves.Runtime.validate_firmware/0` once self-checks pass, or `Nerves.Runtime.revert/0` to switch back to the previous slot.
+- **Power-loss / boot-failure recovery**: Because OTA updates `uboot-env` and then rewrites the SD MBR (and factory QSPI U-Boot has no automatic rollback), a power loss during that brief window or a broken kernel requires removing the SD card and re-burning it on a host PC (`mix burn`) or swapping in a known-good SD card. Factory QSPI U-Boot remains untouched.
+- **Hardware watchdog (`CONFIG_WATCHDOG_NOWAYOUT=y`)**: Once `nerves_heart` opens `/dev/watchdog0` (`cdns_wdt`), it cannot be stopped and hard-resets the module within 10 s if not petted. During interactive debugging, pause resets with `:heart.set_cmd("snooze")` (see [docs/for-developers.md](docs/for-developers.md#watchdog-architecture)).
 
 ## Limitations
 
 - **Supported hardware**: Verified on **F3RP70-2L** (`zynq-f3rp70.dtb`). Other F3RP70 variants (such as `F3RP70-1R`) are not yet verified.
-- **No automatic bootloader rollback**: Because the factory QSPI U-Boot is fixed and A/B switching rewrites the SD MBR, kernel boot failures do not automatically fall back to the previous slot.
-- **SD card recommendation**: Use full-size SD cards (without microSD adapters) for reliable long-term operation. Configured for front SD1 (`/dev/mmcblk0`) boot by default.
+- **Factory QSPI NOR protection & MTD map**: **Never erase or write to the factory QSPI NOR flash**—it holds the non-redistributable factory `BOOT.BIN` (FSBL, FPGA bitstream, and U-Boot) and board MAC/model data, and corrupting it can brick the module. Only the trailing 64 KiB is exposed read-only as `/dev/mtd2` (`reserved`, with `CONFIG_MTD_SPI_NOR_SWP_KEEP=y` and `CONFIG_MTD_PARTITIONED_MASTER=n` keeping the `BOOT.BIN` region unexposed); `/dev/mtd0` is the 256 MiB parallel NOR (`user`), and `/dev/mtd1` is the 7.5 MiB battery-backed user SRAM (`user sram`).
+- **No automatic bootloader rollback**: Because the factory QSPI U-Boot is fixed and A/B switching rewrites the SD MBR, kernel boot failures do not automatically fall back to the previous slot (recover by re-burning or swapping the SD card).
+- **SD card recommendation**: Use full-size SD cards (without microSD adapters) for reliable long-term operation. Both front SD1 (`/dev/mmcblk0`, priority) and internal SD2 (`/dev/mmcblk1`) boot automatically with no configuration changes.
 - **Non-RT verification scope**: Non-RT builds are supported via 2-line configuration change (see [docs/for-developers.md](docs/for-developers.md)), while hardware verification has been performed with `PREEMPT_RT` enabled.
 - **Internal GPIO / I2C / SPI only**: F3RP70-2L has no external user GPIO/I2C/SPI pin header (use FA-M3 I/O modules via `/dev/m3io` for external I/O). `/dev/i2c-1` is shared with the onboard front-panel LED/COM/MODE controller—avoid unintended writes. `SPI0` (`spi1.0`, `ykgw,f3rp70-spi-port`) has `spidev` built in but is unbound by default per upstream Linux DT rules (bind via `driver_override` only if needed).
 
