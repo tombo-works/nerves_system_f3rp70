@@ -17,7 +17,7 @@ Key highlights:
 
 - **CIP Linux 6.12 LTS (`PREEMPT_RT`)**: Built on the [Civil Infrastructure Platform (CIP)](https://www.cip-project.org/) long-term support Linux 6.12 kernel with real-time preemption enabled by default.
 - **Linux 4.14–equivalent Yokogawa FA-M3 support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), providing FA-M3 backplane kernel feature parity with Yokogawa's official Linux 4.14 distribution (all 8 `/dev/m3*` devices / 127 `libm3.so` C APIs, digital/analog I/O, high-speed DMA/DPRAM, multi-CPU M-commands, FL-net, expansion subunits, RAS/WDT, and SRAM/RTC) with verified compatibility for user-supplied `libm3.so`.
-- **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the core 32-bit ARM userspace, Erlang/OTP 29 runtime, C NIFs, and battery-backed RTC (1970–2069). See [docs/y2038.md](docs/y2038.md).
+- **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the core 32-bit ARM userspace, Erlang/OTP 29 runtime, C NIFs, and battery-backed RTC (1970–2069 UTC). See [docs/y2038.md](docs/y2038.md).
 - **Non-destructive SD boot & A/B OTA**: Leaves the factory QSPI U-Boot untouched. Insert the SD card to run Nerves 2 with A/B OTA upgrades; remove it to return to the factory prompt.
 - **Industrial networking built in**: Dual 1 Gbps Ethernet plus `nftables` (`nft`, firewall / NAT / port forwarding / `log`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge, and NEON kernel crypto acceleration (AES, ChaCha20, Poly1305).
 
@@ -42,7 +42,7 @@ Key highlights:
 | I2C | Internal only (`/dev/i2c-0`, `/dev/i2c-1`, no external pins) |
 | SPI | Internal only (`spi1.0`, unbound by default, no external pins) |
 | Watchdog | Cadence PS WDT (`nerves_heart`, `NOWAYOUT`) and separate FA-M3 BIC WDT (`/dev/m3wdt`) |
-| RTC | Battery-backed RTC (`/dev/rtc0`, 1970–2069) |
+| RTC | Battery-backed RTC (`/dev/rtc0`, 1970–2069 UTC) |
 
 ## Using
 
@@ -199,7 +199,7 @@ This system does **not** include or redistribute any proprietary Yokogawa usersp
 
 ## License
 
-This repository contains only open-source components under Apache-2.0, GPL-2.0-only, and CC0-1.0 (see [LICENSE](LICENSE), `REUSE.toml`, and `LICENSES/`). The F3RP70 product image in `assets/images/F3RP70.png` is provided by Yokogawa Electric Corporation with all rights reserved by Yokogawa Electric Corporation.
+Except for the product image noted below, all code, configuration, and documentation in this repository are licensed under Apache-2.0, GPL-2.0-only, or CC0-1.0 (see [LICENSE](LICENSE), `REUSE.toml`, and `LICENSES/`). The F3RP70 product image in `assets/images/F3RP70.png` is provided by Yokogawa Electric Corporation (`LicenseRef-Yokogawa-Product-Image`) with all rights reserved by Yokogawa Electric Corporation and may not be reused outside this project without permission.
 
 ## Disclaimer & Trademarks
 

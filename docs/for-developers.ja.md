@@ -14,7 +14,7 @@ mix nerves.artifact.build
 mix nerves.artifact.checksum
 ```
 
-> **注記（リリース前のローカル BSP キャッシュ）:** `package/f3rp70-bsp/f3rp70-bsp.mk` の `HOST_F3RP70_BSP_VERSION` に対応する `f3rp70-linux-bsp` タグが GitHub 上で公開される前にローカルビルドする場合は、`mix nerves.artifact.build` 実行前に `../f3rp70-linux-bsp` から Buildroot ダウンロードキャッシュを事前作成してください（`<VERSION>` は `HOST_F3RP70_BSP_VERSION` の値、例 `0.1.0-rc.3` へ置換）：
+> **注記（リリース前のローカル BSP キャッシュ）:** `package/f3rp70-bsp/f3rp70-bsp.mk` の `HOST_F3RP70_BSP_VERSION` に対応する `f3rp70-linux-bsp` タグが GitHub 上で公開される前にローカルビルドする場合は、`mix nerves.artifact.build` 実行前に `../f3rp70-linux-bsp` から Buildroot ダウンロードキャッシュを事前作成してください（`<VERSION>` は `HOST_F3RP70_BSP_VERSION` の値、例 `0.1.0` へ置換）：
 >
 > ```sh
 > mkdir -p ~/.nerves/dl/f3rp70-bsp

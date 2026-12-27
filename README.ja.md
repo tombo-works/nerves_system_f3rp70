@@ -17,7 +17,7 @@
 
 - **CIP Linux 6.12 LTS（`PREEMPT_RT`）**: [Civil Infrastructure Platform (CIP)](https://www.cip-project.org/) の長期サポート Linux 6.12 カーネルをベースとし、既定で `PREEMPT_RT` を有効化しています。
 - **横河 Linux 4.14 相当の FA-M3 モジュール対応**: [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) のオープンソース F3RP70 基板・FA-M3 バスドライバ全 12 本をカーネル組込（`=y`）で収録しており、横河公式 Linux 4.14 の FA-M3 バックプレーン向けカーネル機能と同等水準（全 8 `/dev/m3*` デバイス・`libm3.so` 全 127 C API・デジタル/アナログ I/O・高速 DMA/DPRAM・マルチ CPU 連携・M コマンド・FL-net・増設ユニット・RAS/WDT・SRAM/RTC 等）を提供します。ユーザー配置の `libm3.so` との互換動作を実機確認済みです。
-- **2038 年問題（Y2038）対応**: 32-bit ARM ユーザー空間・Erlang/OTP 29 ランタイム・C NIF・バッテリバックアップ RTC（1970〜2069 年）にわたり 64-bit `time_t`（`BR2_TIME_BITS_64=y`）を有効化しています。詳細は [docs/y2038.ja.md](docs/y2038.ja.md) を参照してください。
+- **2038 年問題（Y2038）対応**: 32-bit ARM ユーザー空間・Erlang/OTP 29 ランタイム・C NIF・バッテリバックアップ RTC（1970〜2069 年 UTC）にわたり 64-bit `time_t`（`BR2_TIME_BITS_64=y`）を有効化しています。詳細は [docs/y2038.ja.md](docs/y2038.ja.md) を参照してください。
 - **非破壊 SD 起動 ＆ A/B OTA**: 工場出荷 QSPI U-Boot を一切改変しません。SD カードを挿せば A/B OTA 対応の Nerves 2 が起動し、抜けば工場出荷プロンプトへ戻ります。
 - **産業ネットワーク機能を標準装備**: Dual 1 Gbps Ethernet に加え、`nftables`（`nft` によるファイアウォール / NAT / ポートフォワーディング / `log`）、`WireGuard`、`TUN`、802.1Q VLAN、L2 Bridge、および NEON カーネル暗号アクセラレーション（AES / ChaCha20 / Poly1305）を組み込んでいます。
 
@@ -42,7 +42,7 @@
 | I2C | 内部専用（`/dev/i2c-0`, `/dev/i2c-1`、外部ピンなし） |
 | SPI | 内部専用（`spi1.0`、既定未バインド、外部ピンなし） |
 | Watchdog | Cadence PS WDT（`nerves_heart`, `NOWAYOUT`）および独立した FA-M3 BIC WDT（`/dev/m3wdt`） |
-| RTC | バッテリバックアップ RTC（`/dev/rtc0`, 1970〜2069 年） |
+| RTC | バッテリバックアップ RTC（`/dev/rtc0`, 1970〜2069 年 UTC） |
 
 ## 使い方
 
@@ -199,7 +199,7 @@ Nerves 2 ではアプリの `config/config.exs` で Rootfs 形式を選択でき
 
 ## ライセンス
 
-本リポジトリは Apache-2.0、GPL-2.0-only、CC0-1.0 のオープンソースコンポーネントのみを含みます（[LICENSE](LICENSE)、`REUSE.toml`、`LICENSES/` を参照）。`assets/images/F3RP70.png` の F3RP70 製品写真は横河電機株式会社より提供されたものであり、すべての権利は横河電機株式会社に帰属します。
+下記の製品写真を除き、本リポジトリのコード・設定・ドキュメントは Apache-2.0、GPL-2.0-only、または CC0-1.0 のオープンソースライセンスで提供されます（[LICENSE](LICENSE)、`REUSE.toml`、`LICENSES/` を参照）。`assets/images/F3RP70.png` の F3RP70 製品写真は横河電機株式会社より提供されたものであり（`LicenseRef-Yokogawa-Product-Image`）、すべての権利は横河電機株式会社に帰属します（許諾なく他プロジェクト等へ転用しないでください）。
 
 ## 免責事項・商標
 

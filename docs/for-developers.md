@@ -14,7 +14,7 @@ mix nerves.artifact.build
 mix nerves.artifact.checksum
 ```
 
-> **Note (Pre-release Local BSP Cache):** Until the `f3rp70-linux-bsp` tag referenced by `HOST_F3RP70_BSP_VERSION` in `package/f3rp70-bsp/f3rp70-bsp.mk` is published on GitHub, pre-populate the Buildroot download cache from a local clone of `../f3rp70-linux-bsp` before running `mix nerves.artifact.build` (replace `<VERSION>` with `HOST_F3RP70_BSP_VERSION`, e.g. `0.1.0-rc.3`):
+> **Note (Pre-release Local BSP Cache):** Until the `f3rp70-linux-bsp` tag referenced by `HOST_F3RP70_BSP_VERSION` in `package/f3rp70-bsp/f3rp70-bsp.mk` is published on GitHub, pre-populate the Buildroot download cache from a local clone of `../f3rp70-linux-bsp` before running `mix nerves.artifact.build` (replace `<VERSION>` with `HOST_F3RP70_BSP_VERSION`, e.g. `0.1.0`):
 >
 > ```sh
 > mkdir -p ~/.nerves/dl/f3rp70-bsp
