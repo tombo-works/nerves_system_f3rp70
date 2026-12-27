@@ -1,4 +1,4 @@
-# Add project-specific packages for Buildroot here
-#
-# If these are non-proprietary, please consider contributing them back to
-# Nerves or Buildroot.
+# SPDX-FileCopyrightText: 2026 Tombo Works
+# SPDX-License-Identifier: Apache-2.0
+
+source "$NERVES_DEFCONFIG_DIR/package/f3rp70-bsp/Config.in.host"
