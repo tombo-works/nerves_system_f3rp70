@@ -95,13 +95,13 @@ defmodule NervesSystemF3RP70.MixProject do
         "LICENSE"
       ],
       groups_for_extras: [
-        Guides: [
+        "Guides (English)": [
           "README.md",
           "docs/libm3-compatibility.md",
           "docs/y2038.md",
           "docs/for-developers.md"
         ],
-        "日本語ガイド (Japanese)": [
+        "Guides (日本語)": [
           "README.ja.md",
           "docs/libm3-compatibility.ja.md",
           "docs/y2038.ja.md",
