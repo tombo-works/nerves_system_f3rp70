@@ -2,7 +2,7 @@
 
 [English](libm3-compatibility.md) | 日本語
 
-`nerves_system_f3rp70` は [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) の常駐 12 ドライバをすべてモノリシック CIP Linux 6.12 カーネルへ組み込んでいます（`=y`）。`erlinit` が Erlang VM を起動する前に 3 段依存順で自動初期化が完了するため、ユーザー配置の `libm3.so.1` に対して `/dev/m3*` ioctl ABI 互換を提供します。
+`nerves_system_f3rp70` は [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) の常駐 12 ドライバをすべてモノリシック CIP Linux 6.12 カーネルへ組み込んでいます（`=y`）。`erlinit` が Erlang VM を起動する前に 3 段依存順で自動初期化が完了し、横河公式 Linux 4.14 の FA-M3 バックプレーン向けカーネル機能と同等水準の `/dev/m3*` ioctl ABI 互換（全 8 デバイス・`libm3.so.1` 全 127 公開 C API）を提供します（側面 PCI コネクタの `F3UM` ユーティリティモジュール向け PCI ホストのみ検証機材未入手のため未対応）。
 
 > **注意**: 横河電機のプロプライエタリなユーザー空間ライブラリ・ヘッダ・デーモン（`libm3.so.1.0.2`、`libert3dgc.so`、`ert3dgsd` 等）は本システムに **一切含まれません**。正規の F3RP70 環境からご自身の `rootfs_overlay` 経由で配置してください。
 

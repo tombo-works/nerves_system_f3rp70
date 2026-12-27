@@ -7,8 +7,8 @@
 
 English | [日本語](README.ja.md)
 
-Base **Nerves 2** system for the **Yokogawa e-RT3 F3RP70-2L** industrial PLC CPU module
-([e-RT3 Products, OS-free CPU module](https://www.yokogawa.com/solutions/products-platforms/control-system/ert3-embedded-controller/ert3-products/ert3-products-cpu/)).
+Base **Nerves 2** system for the **Yokogawa e-RT3 F3RP70-2L** general-purpose OS-compatible CPU module
+([Yokogawa e-RT3 CPU module page](https://www.yokogawa.com/solutions/products-and-services/control/control-devices/real-time-os-based-machine-controllers/ert3-products/ert3-products-cpu/)).
 
 ![F3RP70 image](assets/images/F3RP70.png)
 <br><sup>[Image is provided by Yokogawa Electric Corporation](https://www.yokogawa.com/)</sup>
@@ -16,7 +16,7 @@ Base **Nerves 2** system for the **Yokogawa e-RT3 F3RP70-2L** industrial PLC CPU
 Key highlights:
 
 - **CIP Linux 6.12 LTS (`PREEMPT_RT`)**: Built on the [Civil Infrastructure Platform (CIP)](https://www.cip-project.org/) long-term support Linux 6.12 kernel with real-time preemption enabled by default.
-- **Yokogawa FA-M3 module support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), including optical expansion subunit (`F3LR01-0N`) support and verified compatibility for user-supplied `libm3.so`.
+- **Linux 4.14–equivalent Yokogawa FA-M3 support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), providing FA-M3 backplane kernel feature parity with Yokogawa's official Linux 4.14 distribution (all 8 `/dev/m3*` devices / 127 `libm3.so` C APIs, digital/analog I/O, high-speed DMA/DPRAM, multi-CPU M-commands, FL-net, expansion subunits, RAS/WDT, and SRAM/RTC) with verified compatibility for user-supplied `libm3.so`.
 - **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the core 32-bit ARM userspace, Erlang/OTP 29 runtime, C NIFs, and battery-backed RTC (1970–2069). See [docs/y2038.md](docs/y2038.md).
 - **Non-destructive SD boot & A/B OTA**: Leaves the factory QSPI U-Boot untouched. Insert the SD card to run Nerves 2 with A/B OTA upgrades; remove it to return to the factory prompt.
 - **Industrial networking built in**: Dual 1 Gbps Ethernet plus `nftables` (`nft`, firewall / NAT / port forwarding / `log`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge, and NEON kernel crypto acceleration (AES, ChaCha20, Poly1305).
@@ -37,7 +37,7 @@ Key highlights:
 | UART / IEx terminal | `ttyPS0` (115200 8N1, console only) |
 | Ethernet | Dual 1 Gbps (`eth0`, `eth1`) |
 | Networking | `nftables` (`nft`, incl. `log`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge |
-| FA-M3 / PLC bus | 12 built-in drivers (`/dev/m3*`, including `F3LR01-0N` optical expansion subunit) via `f3rp70-linux-bsp` |
+| FA-M3 / PLC bus | 12 built-in drivers (`/dev/m3*`, Linux 4.14 FA-M3 backplane feature parity) via `f3rp70-linux-bsp` |
 | GPIO | Internal only (`gpiochip0`, no external pins; use `/dev/m3io` for I/O) |
 | I2C | Internal only (`/dev/i2c-0`, `/dev/i2c-1`, no external pins) |
 | SPI | Internal only (`spi1.0`, unbound by default, no external pins) |
@@ -104,7 +104,7 @@ The monolithic kernel also includes built-in support for `nftables` (with the `n
 
 ## FA-M3 Modules & `libm3.so`
 
-All 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) (`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`) are built into the kernel and initialize automatically in 3-tier dependency order before the Erlang VM starts (including boot-time and runtime hot-add support for `F3LR01-0N` optical expansion subunits), exposing `/dev/m3sysctl`, `/dev/m3io`, `/dev/m3cpu`, `/dev/m3ras`, `/dev/m3dev`, `/dev/m3wdt`, `/dev/m3mcom`, and `/dev/m3flnet`.
+All 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) (`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`) are built into the kernel and initialize automatically in 3-tier dependency order before the Erlang VM starts—implementing FA-M3 backplane kernel functionality equivalent to Yokogawa's official Linux 4.14 distribution and exposing `/dev/m3sysctl`, `/dev/m3io`, `/dev/m3cpu`, `/dev/m3ras`, `/dev/m3dev`, `/dev/m3wdt`, `/dev/m3mcom`, and `/dev/m3flnet`.
 
 ### Quick Setup for User-Supplied `libm3.so`
 
@@ -190,6 +190,7 @@ This system uses an **MBR-swap A/B layout** so the factory QSPI U-Boot is never 
 - **No automatic bootloader rollback**: Because the factory QSPI U-Boot is fixed and A/B switching rewrites the SD MBR, kernel boot failures do not automatically fall back to the previous slot (recover by re-burning or swapping the SD card).
 - **SD card recommendation**: Use full-size SD cards (without microSD adapters) for reliable long-term operation. Both front SD1 (`/dev/mmcblk0`, priority) and internal SD2 (`/dev/mmcblk1`) boot automatically with no configuration changes.
 - **Non-RT verification scope**: Non-RT builds are supported via 2-line configuration change (see [docs/for-developers.md](docs/for-developers.md)), while hardware verification has been performed with `PREEMPT_RT` enabled.
+- **Side PCI connector (PCI host for `F3UM` utility modules)**: Not yet supported. We intend to support it, but do not currently have access to a physical `F3UM` module for hardware verification; hardware loans or testing collaboration via [GitHub Issues](https://github.com/tombo-works/f3rp70-linux-bsp/issues) are warmly welcome.
 - **Internal GPIO / I2C / SPI only**: F3RP70-2L has no external user GPIO/I2C/SPI pin header (use FA-M3 I/O modules via `/dev/m3io` for external I/O). `/dev/i2c-1` is shared with the onboard front-panel LED/COM/MODE controller—avoid unintended writes. `SPI0` (`spi1.0`, `ykgw,f3rp70-spi-port`) has `spidev` built in but is unbound by default per upstream Linux DT rules (bind via `driver_override` only if needed).
 
 ## Proprietary Binaries

@@ -7,16 +7,16 @@
 
 [English](README.md) | 日本語
 
-横河電機 **e-RT3 F3RP70-2L** 産業用 PLC CPU モジュール向けの **Nerves 2** ベースシステムです
-（[e-RT3 製品ページ（OS フリー CPU モジュール）](https://www.yokogawa.com/solutions/products-platforms/control-system/ert3-embedded-controller/ert3-products/ert3-products-cpu/)）。
+横河電機 **e-RT3 F3RP70-2L** 汎用OS対応CPUモジュール向けの **Nerves 2** ベースシステムです
+（[横河電機 汎用OS対応CPUモジュール製品ページ](https://www.yokogawa.co.jp/solutions/products-and-services/control/control-devices/real-time-os-controller/rtos-cpu/rtos-osfree-cpu/)）。
 
 ![F3RP70 image](assets/images/F3RP70.png)
-<br><sup>[Image is provided by Yokogawa Electric Corporation](https://www.yokogawa.com/)</sup>
+<br><sup>[Image is provided by Yokogawa Electric Corporation](https://www.yokogawa.co.jp/)</sup>
 
 主な特長:
 
 - **CIP Linux 6.12 LTS（`PREEMPT_RT`）**: [Civil Infrastructure Platform (CIP)](https://www.cip-project.org/) の長期サポート Linux 6.12 カーネルをベースとし、既定で `PREEMPT_RT` を有効化しています。
-- **横河 FA-M3 モジュール対応**: [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) のオープンソース F3RP70 基板・FA-M3 バスドライバ全 12 本をカーネル組込（`=y`）で収録（`/dev/m3*`、光増設サブユニット `F3LR01-0N` 対応）。ユーザー配置の `libm3.so` との互換動作を実機確認済みです。
+- **横河 Linux 4.14 相当の FA-M3 モジュール対応**: [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) のオープンソース F3RP70 基板・FA-M3 バスドライバ全 12 本をカーネル組込（`=y`）で収録しており、横河公式 Linux 4.14 の FA-M3 バックプレーン向けカーネル機能と同等水準（全 8 `/dev/m3*` デバイス・`libm3.so` 全 127 C API・デジタル/アナログ I/O・高速 DMA/DPRAM・マルチ CPU 連携・M コマンド・FL-net・増設ユニット・RAS/WDT・SRAM/RTC 等）を提供します。ユーザー配置の `libm3.so` との互換動作を実機確認済みです。
 - **2038 年問題（Y2038）対応**: 32-bit ARM ユーザー空間・Erlang/OTP 29 ランタイム・C NIF・バッテリバックアップ RTC（1970〜2069 年）にわたり 64-bit `time_t`（`BR2_TIME_BITS_64=y`）を有効化しています。詳細は [docs/y2038.ja.md](docs/y2038.ja.md) を参照してください。
 - **非破壊 SD 起動 ＆ A/B OTA**: 工場出荷 QSPI U-Boot を一切改変しません。SD カードを挿せば A/B OTA 対応の Nerves 2 が起動し、抜けば工場出荷プロンプトへ戻ります。
 - **産業ネットワーク機能を標準装備**: Dual 1 Gbps Ethernet に加え、`nftables`（`nft` によるファイアウォール / NAT / ポートフォワーディング / `log`）、`WireGuard`、`TUN`、802.1Q VLAN、L2 Bridge、および NEON カーネル暗号アクセラレーション（AES / ChaCha20 / Poly1305）を組み込んでいます。
@@ -37,7 +37,7 @@
 | UART / IEx 端末 | `ttyPS0`（115200 8N1、コンソール専用） |
 | Ethernet | Dual 1 Gbps（`eth0`, `eth1`） |
 | ネットワーク機能 | `nftables`（`nft`, `log` 含む）、`WireGuard`、`TUN`、802.1Q VLAN、L2 Bridge |
-| FA-M3 / PLC バス | `f3rp70-linux-bsp` の常駐 12 ドライバ組込（`/dev/m3*`、`F3LR01-0N` 光増設サブユニット対応） |
+| FA-M3 / PLC バス | `f3rp70-linux-bsp` の常駐 12 ドライバ組込（`/dev/m3*`、横河 Linux 4.14 相当の FA-M3 バックプレーン機能対応） |
 | GPIO | 内部専用（`gpiochip0`、外部ピンなし。外部 I/O には `/dev/m3io` を使用） |
 | I2C | 内部専用（`/dev/i2c-0`, `/dev/i2c-1`、外部ピンなし） |
 | SPI | 内部専用（`spi1.0`、既定未バインド、外部ピンなし） |
@@ -104,7 +104,7 @@ config :vintage_net,
 
 ## FA-M3 モジュールと `libm3.so`
 
-[`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) の常駐 12 ドライバ（`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`）はすべてカーネル組込（`=y`）となっており、Erlang VM 起動前に 3 段依存順で自動初期化され（`F3LR01-0N` 光増設サブユニットの起動時検出・実行時ホットアドにも対応）、`/dev/m3sysctl`・`/dev/m3io`・`/dev/m3cpu`・`/dev/m3ras`・`/dev/m3dev`・`/dev/m3wdt`・`/dev/m3mcom`・`/dev/m3flnet` を公開します。
+[`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) の常駐 12 ドライバ（`f3rp70-{syshw,sram,rtc,bus,m3sysctl,m3io,m3cpu,m3ras,m3dev,m3wdt,m3mcom,m3flnet}`）はすべてカーネル組込（`=y`）となっており、Erlang VM 起動前に 3 段依存順で自動初期化され、横河公式 Linux 4.14 相当の FA-M3 バックプレーン向けカーネル機能（`/dev/m3sysctl`・`/dev/m3io`・`/dev/m3cpu`・`/dev/m3ras`・`/dev/m3dev`・`/dev/m3wdt`・`/dev/m3mcom`・`/dev/m3flnet`）を公開します。
 
 ### ユーザー所有 `libm3.so` の最短配置手順
 
@@ -190,6 +190,7 @@ Nerves 2 ではアプリの `config/config.exs` で Rootfs 形式を選択でき
 - **ブートローダ自動ロールバック非対応**: 工場出荷 QSPI U-Boot 固定＋MBR スワップ方式のため、カーネル起動自体に失敗した場合のブートローダによる自動ロールバックには非対応です（SD カードの再書込みまたは差し替えで復旧してください）。
 - **SD カード推奨**: 長期安定運用のため、microSD 変換アダプタを使わないフルサイズ SD カードを推奨します。前面 SD1（`/dev/mmcblk0`, 優先）・内部 SD2（`/dev/mmcblk1`）のどちらからも設定変更なしで自動起動できます。
 - **非 RT 検証範囲**: `nerves_defconfig` の 2 行編集で非 RT ビルドも可能ですが（[docs/for-developers.ja.md](docs/for-developers.ja.md)）、実機起動検証は `PREEMPT_RT` 有効版で実施しています。
+- **側面 PCI コネクタ（`F3UM` 系ユーティリティモジュール向け PCI ホスト）**: 対応意思はありますが、検証用モジュールを入手できていないため現時点では未対応です。対応開発に向けたモジュールの貸与等にご協力いただける場合は、[GitHub Issues](https://github.com/tombo-works/f3rp70-linux-bsp/issues) 等よりご連絡いただけると大変ありがたいです。
 - **GPIO / I2C / SPI は内部専用**: F3RP70-2L にはユーザー向け外部ピンヘッダがありません（外部 I/O は `/dev/m3io` 経由の FA-M3 モジュールを使用してください）。`/dev/i2c-1` は前面 LED/COM/MODE コントローラと共用のため意図しない書込みを避けてください。`SPI0`（`spi1.0`, `ykgw,f3rp70-spi-port`）は `spidev` 組込済みですが上流 Linux DT 規約に従い既定未バインドです（必要時のみ `driver_override` でバインドしてください）。
 
 ## プロプライエタリバイナリ非同梱

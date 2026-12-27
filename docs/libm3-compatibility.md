@@ -2,7 +2,7 @@
 
 English | [日本語](libm3-compatibility.ja.md)
 
-`nerves_system_f3rp70` builds all 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) directly into the monolithic CIP Linux 6.12 kernel (`=y`). They initialize automatically in 3-tier dependency order before `erlinit` launches the Erlang VM, providing `/dev/m3*` ioctl ABI compatibility for user-supplied `libm3.so.1`.
+`nerves_system_f3rp70` builds all 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) directly into the monolithic CIP Linux 6.12 kernel (`=y`). They initialize automatically in 3-tier dependency order before `erlinit` launches the Erlang VM, providing kernel-level FA-M3 backplane feature parity with Yokogawa's official Linux 4.14 distribution (all 8 `/dev/m3*` devices and all 127 public `libm3.so.1` C APIs; side PCI host for `F3UM` utility modules is not yet supported due to lack of verification hardware).
 
 > **Note:** Proprietary Yokogawa userspace libraries, headers, and daemons (such as `libm3.so.1.0.2`, `libert3dgc.so`, or `ert3dgsd`) are **not** included in this system. Supply them from your own licensed F3RP70 environment via `rootfs_overlay`.
 
