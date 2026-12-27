@@ -17,7 +17,9 @@ follows:
 * Changes
   * Update `f3rp70-linux-bsp` (`host-f3rp70-bsp`) from `v0.1.0-rc.2` to `v0.1.0-rc.3`, adding optical expansion subunit (`F3LR01-0N`) support (boot-time scan, runtime hot-add / power-cycle re-initialization) and `PREEMPT_RT` / locking / DMA / Kconfig hardening across `f3rp70-{bus,m3io,m3cpu,m3dev,m3mcom,m3flnet}`.
   * Remove the unsafe `/dev/i2c-1` `nerves_key` example comment from `/etc/boardid.config`.
-  * Update bilingual documentation (`README`, `docs/libm3-compatibility`, `docs/for-developers`): fix `libm3.so.1` linker flag (`-l:libm3.so.1`), document `F3LR01-0N` expansion subunit support, `@all_targets` `:f3rp70` setup for `mix nerves.new` + `nerves_pack` (`BR2_PACKAGE_LIBNL=y`), and the 6-hex MAC fallback hostname (`nerves-<6-hex>.local`).
+  * Support zero-config auto-boot from either front SD1 or internal SD2 (`${bootenv_drv}` in `boot/uEnv.txt` and `/dev/rootdisk0` / `/dev/rootdisk0p3` in `erlinit.config`, `fw_env.config`, and `fwup-common.conf`).
+  * Adopt modern slot-checked `validate.a` / `validate.b` / `validate.fail` tasks in `fwup/fwup-ops.conf`, enable `CONFIG_NF_LOG_SYSLOG=y` for `nftables` `log` rules, and enable NEON kernel crypto acceleration (`CONFIG_KERNEL_MODE_NEON`, `AES_ARM_BS`, `CHACHA20_NEON`, `POLY1305_ARM`).
+  * Update bilingual documentation (`README`, `docs/libm3-compatibility`, `docs/for-developers`): fix `libm3.so.1` linker flag (`-l:libm3.so.1`), document `F3LR01-0N` expansion subunit support, SD1/SD2 zero-config auto-boot, NEON kernel crypto, `nft log`, `@all_targets` `:f3rp70` setup for `mix nerves.new` + `nerves_pack` (`BR2_PACKAGE_LIBNL=y`), and the 6-hex MAC fallback hostname (`nerves-<6-hex>.local`).
 
 ## v0.5.0-rc.5
 

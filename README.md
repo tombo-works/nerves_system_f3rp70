@@ -19,7 +19,7 @@ Key highlights:
 - **Yokogawa FA-M3 module support**: All 12 open-source F3RP70 board and FA-M3 bus drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) are built into the kernel (`/dev/m3*`), including optical expansion subunit (`F3LR01-0N`) support and verified compatibility for user-supplied `libm3.so`.
 - **Year 2038 (Y2038) ready**: Full 64-bit `time_t` (`BR2_TIME_BITS_64=y`) across the core 32-bit ARM userspace, Erlang/OTP 29 runtime, C NIFs, and battery-backed RTC (1970–2069). See [docs/y2038.md](docs/y2038.md).
 - **Non-destructive SD boot & A/B OTA**: Leaves the factory QSPI U-Boot untouched. Insert the SD card to run Nerves 2 with A/B OTA upgrades; remove it to return to the factory prompt.
-- **Industrial networking built in**: Dual 1 Gbps Ethernet plus `nftables` (`nft`, firewall / NAT / port forwarding), `WireGuard`, `TUN`, 802.1Q VLAN, and L2 Bridge.
+- **Industrial networking built in**: Dual 1 Gbps Ethernet plus `nftables` (`nft`, firewall / NAT / port forwarding / `log`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge, and NEON kernel crypto acceleration (AES, ChaCha20, Poly1305).
 
 > **Note (`v0.5.0` Breaking Change):** This release targets **Nerves 2 only** and replaces the legacy 4.14 kernel with a monolithic CIP Linux 6.12 kernel (`f3rp70-linux-bsp`). The partition layout is 1 MiB-aligned and uses `f2fs` for `/root`; re-flashing the SD card (`mix burn` / `complete`) is required when upgrading from `v0.4.x`.
 
@@ -36,7 +36,7 @@ Key highlights:
 | Application data | `f2fs` on `/root` (`/dev/rootdisk0p3`, auto-formatted on first boot) |
 | UART / IEx terminal | `ttyPS0` (115200 8N1, console only) |
 | Ethernet | Dual 1 Gbps (`eth0`, `eth1`) |
-| Networking | `nftables` (`nft`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge |
+| Networking | `nftables` (`nft`, incl. `log`), `WireGuard`, `TUN`, 802.1Q VLAN, L2 Bridge |
 | FA-M3 / PLC bus | 12 built-in drivers (`/dev/m3*`, including `F3LR01-0N` optical expansion subunit) via `f3rp70-linux-bsp` |
 | GPIO | Internal only (`gpiochip0`, no external pins; use `/dev/m3io` for I/O) |
 | I2C | Internal only (`/dev/i2c-0`, `/dev/i2c-1`, no external pins) |

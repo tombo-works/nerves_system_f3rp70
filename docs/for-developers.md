@@ -26,8 +26,8 @@ mix nerves.artifact.checksum
 ### Toolchain & Buildroot Notes
 
 - **External toolchain**: Uses `BR2_TOOLCHAIN_EXTERNAL_CUSTOM=y` with `nerves_toolchain_armv7_nerves_linux_gnueabihf v15.3.1` (`3EB2D2F`, GCC 15.3 / glibc 2.43 / Linux 6.0 headers). `BR2_TOOLCHAIN_EXTERNAL_FORTRAN=y` and `BR2_TOOLCHAIN_EXTERNAL_OPENMP=y` are required by Buildroot's external toolchain checks because the prebuilt Nerves toolchain includes Fortran and OpenMP.
-- **FPU / NEON**: Both Buildroot (`BR2_ARM_ENABLE_NEON=y`, `BR2_ARM_FPU_NEON=y`) and `mix.exs` (`TARGET_GCC_FLAGS` `-mfpu=neon`) target Cortex-A9 VFPv3-D32 + NEON.
-- **Networking packages**: `BR2_PACKAGE_NFTABLES=y` automatically selects `BR2_PACKAGE_LIBNFTNL` and `BR2_PACKAGE_LIBMNL` (also used by `vintage_net`). If you remove `BR2_PACKAGE_NFTABLES`, re-enable `BR2_PACKAGE_LIBMNL=y`. `BR2_PACKAGE_LIBNL=y` is also enabled so standard `mix nerves.new` projects using `nerves_pack` compile without removing `vintage_net_wifi`.
+- **FPU / NEON**: Both Buildroot (`BR2_ARM_ENABLE_NEON=y`, `BR2_ARM_FPU_NEON=y`) and `mix.exs` (`TARGET_GCC_FLAGS` `-mfpu=neon`) target Cortex-A9 VFPv3-D32 + NEON, and the kernel enables `CONFIG_KERNEL_MODE_NEON=y` with NEON crypto drivers (`CONFIG_CRYPTO_AES_ARM_BS`, `CONFIG_CRYPTO_CHACHA20_NEON`, `CONFIG_CRYPTO_POLY1305_ARM`).
+- **Networking packages**: `BR2_PACKAGE_NFTABLES=y` automatically selects `BR2_PACKAGE_LIBNFTNL` and `BR2_PACKAGE_LIBMNL` (also used by `vintage_net`), and the kernel enables `CONFIG_NF_LOG_SYSLOG=y` so `nft` `log` rules work out of the box. If you remove `BR2_PACKAGE_NFTABLES`, re-enable `BR2_PACKAGE_LIBMNL=y`. `BR2_PACKAGE_LIBNL=y` is also enabled so standard `mix nerves.new` projects using `nerves_pack` compile without removing `vintage_net_wifi`.
 - **Hostname / board ID**: `/etc/boardid.config` falls back to the lower 6 hex digits of `eth0`'s MAC address (`-b macaddr -n 6`) when no U-Boot serial number is provisioned, and `erlinit.config` assigns hostnames as `nerves-%-.6s`.
 
 ## Switching Between `PREEMPT_RT` ON and OFF

@@ -26,8 +26,8 @@ mix nerves.artifact.checksum
 ### ツールチェーン・Buildroot の注意点
 
 - **外部ツールチェーン**: `BR2_TOOLCHAIN_EXTERNAL_CUSTOM=y` と `nerves_toolchain_armv7_nerves_linux_gnueabihf v15.3.1`（`3EB2D2F`, GCC 15.3 / glibc 2.43 / Linux 6.0 headers）を使用します。Nerves 公式ツールチェーンに Fortran / OpenMP が含まれるため、Buildroot 外部ツールチェーン検査仕様上 `BR2_TOOLCHAIN_EXTERNAL_FORTRAN=y` および `BR2_TOOLCHAIN_EXTERNAL_OPENMP=y` が必須です。
-- **FPU / NEON**: Buildroot（`BR2_ARM_ENABLE_NEON=y`, `BR2_ARM_FPU_NEON=y`）と `mix.exs`（`TARGET_GCC_FLAGS` `-mfpu=neon`）の双方を Cortex-A9 VFPv3-D32 + NEON で統一しています。
-- **ネットワークパッケージ**: `BR2_PACKAGE_NFTABLES=y` が `BR2_PACKAGE_LIBNFTNL` と `BR2_PACKAGE_LIBMNL`（`vintage_net` も使用）を自動選択します。`BR2_PACKAGE_NFTABLES` を外す場合は `BR2_PACKAGE_LIBMNL=y` を明示有効化してください。また `BR2_PACKAGE_LIBNL=y` を有効化しているため、`nerves_pack` を含む標準の `mix nerves.new` プロジェクトを `vintage_net_wifi` の除外なしでビルドできます。
+- **FPU / NEON**: Buildroot（`BR2_ARM_ENABLE_NEON=y`, `BR2_ARM_FPU_NEON=y`）と `mix.exs`（`TARGET_GCC_FLAGS` `-mfpu=neon`）の双方を Cortex-A9 VFPv3-D32 + NEON で統一しており、カーネル側でも `CONFIG_KERNEL_MODE_NEON=y` および NEON 暗号ドライバ（`CONFIG_CRYPTO_AES_ARM_BS`・`CONFIG_CRYPTO_CHACHA20_NEON`・`CONFIG_CRYPTO_POLY1305_ARM`）を有効化しています。
+- **ネットワークパッケージ**: `BR2_PACKAGE_NFTABLES=y` が `BR2_PACKAGE_LIBNFTNL` と `BR2_PACKAGE_LIBMNL`（`vintage_net` も使用）を自動選択し、カーネル側では `CONFIG_NF_LOG_SYSLOG=y` を有効化して `nft` の `log` ルールに対応しています。`BR2_PACKAGE_NFTABLES` を外す場合は `BR2_PACKAGE_LIBMNL=y` を明示有効化してください。また `BR2_PACKAGE_LIBNL=y` を有効化しているため、`nerves_pack` を含む標準の `mix nerves.new` プロジェクトを `vintage_net_wifi` の除外なしでビルドできます。
 - **ホスト名・ボード ID**: `/etc/boardid.config` は U-Boot シリアル番号未設定時に `eth0` の MAC アドレス下位 6 桁へフォールバック（`-b macaddr -n 6`）し、`erlinit.config` が `nerves-%-.6s` としてホスト名を付与します。
 
 ## `PREEMPT_RT` の ON / OFF 切替
