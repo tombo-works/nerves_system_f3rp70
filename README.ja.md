@@ -190,7 +190,7 @@ Nerves 2 ではアプリの `config/config.exs` で Rootfs 形式を選択でき
 - **ブートローダ自動ロールバック非対応**: 工場出荷 QSPI U-Boot 固定＋MBR スワップ方式のため、カーネル起動自体に失敗した場合のブートローダによる自動ロールバックには非対応です（SD カードの再書込みまたは差し替えで復旧してください）。
 - **SD カード推奨**: 長期安定運用のため、microSD 変換アダプタを使わないフルサイズ SD カードを推奨します。前面 SD1（`/dev/mmcblk0`, 優先）・内部 SD2（`/dev/mmcblk1`）のどちらからも設定変更なしで自動起動できます。
 - **非 RT 検証範囲**: `nerves_defconfig` の 2 行編集で非 RT ビルドも可能ですが（[docs/for-developers.ja.md](docs/for-developers.ja.md)）、実機起動検証は `PREEMPT_RT` 有効版で実施しています。
-- **側面 PCI コネクタ（`F3UM` 系ユーティリティモジュール向け PCI ホスト）**: 対応意思はありますが、検証用モジュールを入手できていないため現時点では未対応です。対応開発に向けたモジュールの貸与等にご協力いただける場合は、[GitHub Issues](https://github.com/tombo-works/f3rp70-linux-bsp/issues) 等よりご連絡いただけると大変ありがたいです。
+- **側面 PCI コネクタ（[F3UM13-2N](https://www.yokogawa.co.jp/solutions/products-and-services/control/control-devices/real-time-os-controller/rtos-utility/rtos-multichannel-rs/) 多チャネル RS 通信モジュール向け PCI ホスト）**: 対応意思はありますが、検証用モジュールを入手できていないため現時点では未対応です。対応開発に向けたモジュールの貸与等にご協力いただける場合は、[GitHub Issues](https://github.com/tombo-works/f3rp70-linux-bsp/issues) 等よりご連絡いただけると大変ありがたいです。
 - **GPIO / I2C / SPI は内部専用**: F3RP70-2L にはユーザー向け外部ピンヘッダがありません（外部 I/O は `/dev/m3io` 経由の FA-M3 モジュールを使用してください）。`/dev/i2c-1` は前面 LED/COM/MODE コントローラと共用のため意図しない書込みを避けてください。`SPI0`（`spi1.0`, `ykgw,f3rp70-spi-port`）は `spidev` 組込済みですが上流 Linux DT 規約に従い既定未バインドです（必要時のみ `driver_override` でバインドしてください）。
 
 ## プロプライエタリバイナリ非同梱

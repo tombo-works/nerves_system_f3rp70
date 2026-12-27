@@ -2,7 +2,7 @@
 
 [English](libm3-compatibility.md) | 日本語
 
-`nerves_system_f3rp70` は [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) の常駐 12 ドライバをすべてモノリシック CIP Linux 6.12 カーネルへ組み込んでいます（`=y`）。`erlinit` が Erlang VM を起動する前に 3 段依存順で自動初期化が完了し、横河公式 Linux 4.14 の FA-M3 バックプレーン向けカーネル機能と同等水準の `/dev/m3*` ioctl ABI 互換（全 8 デバイス・`libm3.so.1` 全 127 公開 C API）を提供します（側面 PCI コネクタの `F3UM` ユーティリティモジュール向け PCI ホストのみ検証機材未入手のため未対応）。
+`nerves_system_f3rp70` は [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) の常駐 12 ドライバをすべてモノリシック CIP Linux 6.12 カーネルへ組み込んでいます（`=y`）。`erlinit` が Erlang VM を起動する前に 3 段依存順で自動初期化が完了し、横河公式 Linux 4.14 の FA-M3 バックプレーン向けカーネル機能と同等水準の `/dev/m3*` ioctl ABI 互換（全 8 デバイス・`libm3.so.1` 全 127 公開 C API）を提供します（側面 PCI コネクタの [F3UM13-2N](https://www.yokogawa.co.jp/solutions/products-and-services/control/control-devices/real-time-os-controller/rtos-utility/rtos-multichannel-rs/) 多チャネル RS 通信モジュール向け PCI ホストのみ検証機材未入手のため未対応）。
 
 > **注意**: 横河電機のプロプライエタリなユーザー空間ライブラリ・ヘッダ・デーモン（`libm3.so.1.0.2`、`libert3dgc.so`、`ert3dgsd` 等）は本システムに **一切含まれません**。正規の F3RP70 環境からご自身の `rootfs_overlay` 経由で配置してください。
 
@@ -54,5 +54,4 @@ LDFLAGS += -L$(M3_LIB_DIR) -l:libm3.so.1
 ## ABI・Y2038 互換上の注意点
 
 - **ARM32 little-endian ABI と独自 errno**: 全 `/dev/m3*` ioctl レイアウト、SysV IPC 割込み通知（`CONFIG_SYSVIPC=y`, `f3rp70_do_msgsnd()`）、8 MiB SRAM 領域分割、サブシステム独自負値 errno（157〜460 帯）を維持しています。
-- **光増設サブユニット（`F3LR01-0N`）**: `F3LR01-0N` 経由で接続された増設サブユニットの起動時自動検出および実行時ホットアド／電源再投入時の再初期化に対応しています。
 - **Y2038 互換性**: 静的 ABI 監査および実機検証により、`libm3.so.1.0.2` は `time_t` / `stat` 依存シンボルを一切持たず、2038 年以降も 64-bit `time_t` の Elixir NIF および C バイナリから無改変で動作することを確認済みです。詳細は [docs/y2038.ja.md](y2038.ja.md#横河プロプライエタリライブラリ) および [NIF 開発ガイドライン](y2038.ja.md#nif-開発ガイドライン) を参照してください。

@@ -2,7 +2,7 @@
 
 English | [日本語](libm3-compatibility.ja.md)
 
-`nerves_system_f3rp70` builds all 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) directly into the monolithic CIP Linux 6.12 kernel (`=y`). They initialize automatically in 3-tier dependency order before `erlinit` launches the Erlang VM, providing kernel-level FA-M3 backplane feature parity with Yokogawa's official Linux 4.14 distribution (all 8 `/dev/m3*` devices and all 127 public `libm3.so.1` C APIs; side PCI host for `F3UM` utility modules is not yet supported due to lack of verification hardware).
+`nerves_system_f3rp70` builds all 12 resident drivers from [`f3rp70-linux-bsp`](https://github.com/tombo-works/f3rp70-linux-bsp) directly into the monolithic CIP Linux 6.12 kernel (`=y`). They initialize automatically in 3-tier dependency order before `erlinit` launches the Erlang VM, providing kernel-level FA-M3 backplane feature parity with Yokogawa's official Linux 4.14 distribution (all 8 `/dev/m3*` devices and all 127 public `libm3.so.1` C APIs; side PCI host for the `F3UM13-2N` 8-port RS-232C utility module is not yet supported due to lack of verification hardware).
 
 > **Note:** Proprietary Yokogawa userspace libraries, headers, and daemons (such as `libm3.so.1.0.2`, `libert3dgc.so`, or `ert3dgsd`) are **not** included in this system. Supply them from your own licensed F3RP70 environment via `rootfs_overlay`.
 
@@ -54,5 +54,4 @@ Because `libm3.so.1` opens `/dev/m3*` (except `/dev/m3wdt`) inside its shared-li
 ## ABI & Y2038 Compatibility Notes
 
 - **ARM32 little-endian ABI & custom errno**: All `/dev/m3*` ioctl layouts, SysV IPC interrupt notifications (`CONFIG_SYSVIPC=y`, `f3rp70_do_msgsnd()`), 8 MiB SRAM partitioning, and subsystem-specific negative errno codes (157–460 range) are preserved.
-- **Optical expansion subunit (`F3LR01-0N`)**: Supports both boot-time automatic detection and runtime hot-add / power-cycle re-initialization for expansion subunits connected via `F3LR01-0N`.
 - **Y2038 compatibility**: Static ABI audit and hardware verification confirmed that `libm3.so.1.0.2` imports zero `time_t` / `stat` symbols and runs unmodified from 64-bit `time_t` Elixir NIFs and C binaries past 2038. See [docs/y2038.md](y2038.md#proprietary-yokogawa-libraries) and [docs/y2038.md — NIF Guidelines](y2038.md#nif-guidelines).
