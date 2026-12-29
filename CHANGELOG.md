@@ -12,6 +12,14 @@ follows:
    releases, and Linux kernel updates. They're also made to fix bugs and add
    features to the build infrastructure.
 
+## v0.5.1
+
+* Changes
+  * Update `host-f3rp70-bsp` to `f3rp70-linux-bsp v0.1.1`:
+    * `f3rp70-rtc`: use an independent per-transfer 100 ms poll budget (`readl_poll_timeout`) to prevent false sticky faults under `PREEMPT_RT` preemption.
+    * `f3rp70-sram`: delegate `user sram` (`mtd1`, 7.5 MiB) partition registration to standard kernel `ofpart` (`CONFIG_MTD_OF_PARTS=y`, fail-closed if partitions are absent) and write SRAM log ring payloads before advancing the cursor for power-loss safety.
+    * `f3rp70-m3io` / `f3rp70-m3sysctl` / `f3rp70-m3wdt` / `f3rp70-m3mcom` / `f3rp70-m3flnet` / `f3rp70-m3ras` / `f3rp70-m3cpu` / `f3rp70-m3dev` / `f3rp70-bus`: normalize invalid I/O IRQ parameters (`-260`), track watchdog countdown via `ktime_get_raw()`, wake M-command/FL-net threads immediately on period shortening (`period_gen`), harden `m3sysctl` removal ordering, and streamline internal driver abstractions while preserving full 4.14 `libm3` ABI compatibility.
+
 ## v0.5.0
 
 * Breaking Changes
